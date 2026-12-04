@@ -2,749 +2,793 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PulseFlow - Personal Finance Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --bg-secondary: #fafafa;
-      --border: #e4e4e7;
-      --text: #09090b;
-      --text-secondary: #3f3f46;
-      --accent: #10b981;
-      --accent-light: #d1fae5;
-      --danger: #ef4444;
-      --success: #10b981;
-      --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      --transition: all 0.2s ease;
-    }
-
-    [data-theme="dark"] {
-      --bg: #09090b;
-      --bg-secondary: #18181b;
-      --border: #27272a;
-      --text: #f3f4f6;
-      --text-secondary: #a1a1aa;
-      --card-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      transition: var(--transition);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
-
-    /* Header Styles */
-    header {
-      padding: 1.5rem 0;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 2rem;
-    }
-
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo {
-      font-weight: 700;
-      font-size: 1.5rem;
-      color: var(--accent);
-    }
-
-    .controls {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-    }
-
-    .btn {
-      padding: 0.5rem 1rem;
-      border-radius: 0.5rem;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-secondary);
-      color: var(--text);
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn:hover {
-      background: var(--border);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: #059669;
-    }
-
-    .theme-toggle {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0.5rem;
-      border-radius: 0.5rem;
-      color: var(--text);
-    }
-
-    .theme-toggle:hover {
-      background: var(--border);
-    }
-
-    /* KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .kpi-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.5rem;
-      box-shadow: var(--card-shadow);
-    }
-
-    .kpi-title {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.5rem;
-    }
-
-    .kpi-value {
-      font-size: 1.75rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 0.5rem;
-    }
-
-    .kpi-delta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    .delta-up {
-      color: var(--success);
-    }
-
-    .delta-down {
-      color: var(--danger);
-    }
-
-    /* Charts */
-    .charts-container {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    @media (max-width: 768px) {
-      .charts-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .chart-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.5rem;
-      box-shadow: var(--card-shadow);
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-    }
-
-    .chart-title {
-      font-weight: 600;
-    }
-
-    .chart-container {
-      height: 250px;
-      position: relative;
-    }
-
-    /* Transactions */
-    .transactions-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-    }
-
-    .search-container {
-      position: relative;
-      width: 300px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 0.5rem 1rem 0.5rem 2.5rem;
-      border-radius: 0.5rem;
-      border: 1px solid var(--border);
-      background: var(--bg-secondary);
-      color: var(--text);
-      font-size: 0.875rem;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-secondary);
-    }
-
-    .filters {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .filter-pill {
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      background: var(--border);
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .filter-pill.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    .transactions-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      overflow: hidden;
-    }
-
-    .transactions-table th {
-      text-align: left;
-      padding: 1rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .transactions-table td {
-      padding: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .transactions-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .transactions-table tr:hover {
-      background: var(--border);
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: var(--danger);
-      cursor: pointer;
-      padding: 0.25rem;
-      border-radius: 0.25rem;
-    }
-
-    .delete-btn:hover {
-      background: rgba(239, 68, 68, 0.1);
-    }
-
-    .type-income {
-      color: var(--success);
-    }
-
-    .type-expense {
-      color: var(--danger);
-    }
-
-    /* Modal */
-    .modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      opacity: 0;
-      visibility: hidden;
-      transition: var(--transition);
-    }
-
-    .modal.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .modal-content {
-      background: var(--bg);
-      border-radius: 0.75rem;
-      width: 100%;
-      max-width: 500px;
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-      transform: translateY(20px);
-      transition: var(--transition);
-    }
-
-    .modal.active .modal-content {
-      transform: translateY(0);
-    }
-
-    .modal-header {
-      padding: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-title {
-      font-weight: 600;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-secondary);
-      font-size: 1.5rem;
-    }
-
-    .modal-body {
-      padding: 1.5rem;
-    }
-
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 0.75rem;
-      border-radius: 0.5rem;
-      border: 1px solid var(--border);
-      background: var(--bg-secondary);
-      color: var(--text);
-    }
-
-    .form-row {
-      display: flex;
-      gap: 1rem;
-    }
-
-    .form-row .form-group {
-      flex: 1;
-    }
-
-    .modal-footer {
-      padding: 1.5rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .header-content {
-        flex-direction: column;
-        gap: 1rem;
-      }
-      
-      .controls {
-        width: 100%;
-        justify-content: space-between;
-      }
-      
-      .search-container {
-        width: 100%;
-      }
-      
-      .form-row {
-        flex-direction: column;
-        gap: 0;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER STUDIO</title>
+    <style>
+        :root {
+            --obsidian: #060608;
+            --amber: #f59e0b;
+            --gold: #fbbf24;
+            --pearl: #f4f4f5;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: 1px rgba(255,255,255,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--obsidian);
+            color: var(--pearl);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            z-index: 100;
+            backdrop-filter: blur(18px);
+            background: var(--glass);
+            border-bottom: var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(45deg, var(--amber), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: var(--pearl);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-controls {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .toggle-btn {
+            background: var(--glass);
+            border: var(--glass-border);
+            color: var(--pearl);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(18px);
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 2rem;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('assets/hero.jpg') center/cover no-repeat;
+            z-index: -1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+        
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            background: linear-gradient(45deg, var(--amber), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .shimmer-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(45deg, var(--amber), var(--gold));
+            color: var(--obsidian);
+            font-weight: 700;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .cta-btn {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: var(--glass-border);
+            background: var(--glass);
+            color: var(--pearl);
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.2);
+        }
+        
+        /* Cards Section */
+        .cards-section {
+            padding: 8rem 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+        
+        .card {
+            width: 400px;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover .card-img {
+            transform: scale(1.05);
+        }
+        
+        .card-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(6,6,8,0.9), transparent);
+            backdrop-filter: blur(18px);
+            border-top: var(--glass-border);
+        }
+        
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        /* FX Lab */
+        .fx-lab {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 300px;
+            background: var(--glass);
+            border: var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(18px);
+            z-index: 99;
+            transform: translateY(-20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .fx-lab.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .fx-lab h3 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .control-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: var(--glass-border);
+            border-radius: 10px;
+            padding: 0.5rem;
+            color: var(--pearl);
+        }
+        
+        .color-themes {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .color-option.active {
+            border-color: var(--pearl);
+        }
+        
+        /* Footer */
+        .footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: var(--glass-border);
+            backdrop-filter: blur(18px);
+        }
+        
+        .footer p {
+            opacity: 0.6;
+            margin-bottom: 1rem;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .social-links a {
+            color: var(--pearl);
+            font-size: 1.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--gold);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            .cards-section {
+                flex-direction: column;
+                align-items: center;
+                gap: 3rem;
+            }
+            
+            .card {
+                width: 90%;
+                max-width: 400px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="header-content">
-        <div class="logo">PulseFlow</div>
-        <div class="controls">
-          <select id="monthSelector" class="btn">
-            <option>June 2023</option>
-            <option>May 2023</option>
-            <option>April 2023</option>
-            <option>March 2023</option>
-            <option>February 2023</option>
-            <option>January 2023</option>
-          </select>
-          <button class="theme-toggle" id="themeToggle">🌙</button>
-          <button class="btn btn-primary" id="addTransactionBtn">+ Add Transaction</button>
-          <button class="btn" id="exportBtn">Export CSV</button>
-        </div>
-      </div>
-    </header>
-
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-title">Net Balance</div>
-        <div class="kpi-value">€2,450.75</div>
-        <div class="kpi-delta delta-up">+€120.50 <span>from last month</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Monthly Income</div>
-        <div class="kpi-value">€3,200.00</div>
-        <div class="kpi-delta delta-up">+€150.00 <span>from last month</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Monthly Expenses</div>
-        <div class="kpi-value">€850.25</div>
-        <div class="kpi-delta delta-down">-€45.75 <span>from last month</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Savings Rate</div>
-        <div class="kpi-value">73.4%</div>
-        <div class="kpi-delta delta-up">+2.1% <span>from last month</span></div>
-      </div>
-    </div>
-
-    <div class="charts-container">
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">Cashflow Overview</div>
-        </div>
-        <div class="chart-container">
-          <svg width="100%" height="100%" viewBox="0 0 400 200">
-            <defs>
-              <linearGradient id="cashflowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/>
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <polyline 
-              fill="url(#cashflowGradient)" 
-              stroke="#10b981" 
-              stroke-width="2" 
-              points="0,150 50,120 100,100 150,110 200,90 250,80 300,70 350,60 400,50"
-            />
-            <line x1="0" y1="150" x2="400" y2="150" stroke="#e4e4e7" stroke-dasharray="2,2"/>
-            <circle cx="100" cy="100" r="4" fill="#10b981" class="tooltip-trigger" data-value="€1,200.00"/>
-            <circle cx="200" cy="90" r="4" fill="#10b981" class="tooltip-trigger" data-value="€1,100.00"/>
-            <circle cx="300" cy="70" r="4" fill="#10b981" class="tooltip-trigger" data-value="€950.00"/>
-          </svg>
-        </div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">Category Spending</div>
-        </div>
-        <div class="chart-container">
-          <svg width="100%" height="100%" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#e4e4e7" stroke-width="20"/>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#10b981" stroke-width="20" stroke-dasharray="100,100" stroke-dashoffset="20"/>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#3b82f6" stroke-width="20" stroke-dasharray="60,100" stroke-dashoffset="120"/>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="40,100" stroke-dashoffset="180"/>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#ef4444" stroke-width="20" stroke-dasharray="30,100" stroke-dashoffset="220"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-
-    <div class="transactions-header">
-      <h2>Recent Transactions</h2>
-      <div class="filters">
-        <div class="filter-pill active">All</div>
-        <div class="filter-pill">Income</div>
-        <div class="filter-pill">Expense</div>
-      </div>
-    </div>
-
-    <div class="search-container">
-      <span class="search-icon">🔍</span>
-      <input type="text" class="search-input" placeholder="Search transactions...">
-    </div>
-
-    <table class="transactions-table">
-      <thead>
-        <tr>
-          <th>Description</th>
-          <th>Category</th>
-          <th>Amount</th>
-          <th>Date</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="transactionsTableBody">
-        <!-- Transactions will be populated here -->
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Add Transaction Modal -->
-  <div class="modal" id="transactionModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title">Add New Transaction</h3>
-        <button class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="description">Description</label>
-          <input type="text" id="description" class="form-control" placeholder="Enter description">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="amount">Amount (€)</label>
-            <input type="number" id="amount" class="form-control" placeholder="0.00">
-          </div>
-          <div class="form-group">
-            <label for="type">Type</label>
-            <select id="type" class="form-control">
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="category">Category</label>
-          <select id="category" class="form-control">
-            <option value="salary">Salary</option>
-            <option value="rent">Rent</option>
-            <option value="groceries">Groceries</option>
-            <option value="transport">Transport</option>
-            <option value="entertainment">Entertainment</option>
-            <option value="utilities">Utilities</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="date">Date</label>
-          <input type="date" id="date" class="form-control">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn" id="cancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="saveBtn">Save Transaction</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Theme Toggle
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle.querySelector('span');
+    <!-- Canvas for particles -->
+    <canvas id="particle-canvas"></canvas>
     
-    themeToggle.addEventListener('click', () => {
-      document.body.setAttribute('data-theme', 
-        document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
-      );
-      themeIcon.textContent = document.body.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
-    });
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="brand">AETHER STUDIO</div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#work">Work</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="nav-controls">
+            <button class="toggle-btn" id="fx-toggle">FX Lab</button>
+            <button class="toggle-btn" id="audio-toggle">Audio</button>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1>CREATIVE ENGINEERING</h1>
+            <p>Where digital art meets cutting-edge technology to create immersive experiences that transcend the boundaries of reality.</p>
+            <div class="shimmer-badge">EXPERIENCE THE FUTURE</div>
+            <div class="cta-buttons">
+                <button class="cta-btn">VIEW PROJECTS</button>
+                <button class="cta-btn">CONTACT US</button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Cards Section -->
+    <section class="cards-section">
+        <div class="card" id="card1">
+            <img src="assets/card1.jpg" alt="Optical Cinema Engine" class="card-img">
+            <div class="card-content">
+                <h3>Optical Cinema Engine</h3>
+                <p>Advanced visual processing for immersive cinematic experiences.</p>
+            </div>
+        </div>
+        <div class="card" id="card2">
+            <img src="assets/card2.jpg" alt="Spatial Field Topology" class="card-img">
+            <div class="card-content">
+                <h3>Spatial Field Topology</h3>
+                <p>Dynamic 3D environments that respond to user interaction.</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- FX Lab -->
+    <div class="fx-lab" id="fx-lab">
+        <h3>FX LAB</h3>
+        <div class="control-group">
+            <label for="particle-count">Particle Count</label>
+            <input type="range" id="particle-count" min="50" max="500" value="200">
+        </div>
+        <div class="control-group">
+            <label for="swirl-force">Swirl Force</label>
+            <input type="range" id="swirl-force" min="0" max="10" value="3">
+        </div>
+        <div class="control-group">
+            <label for="connection-radius">Connection Radius</label>
+            <input type="range" id="connection-radius" min="50" max="300" value="150">
+        </div>
+        <div class="control-group">
+            <label>Color Theme</label>
+            <div class="color-themes">
+                <div class="color-option active" style="background-color: #f59e0b;" data-theme="amber"></div>
+                <div class="color-option" style="background-color: #0ea5e9;" data-theme="cyan"></div>
+                <div class="color-option" style="background-color: #ef4444;" data-theme="crimson"></div>
+            </div>
+        </div>
+        <button class="cta-btn" id="shockwave-btn">LAUNCH SHOCKWAVE</button>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2023 AETHER STUDIO. ALL RIGHTS RESERVED.</p>
+        <div class="social-links">
+            <a href="#">IG</a>
+            <a href="#">TW</a>
+            <a href="#">BE</a>
+            <a href="#">YT</a>
+        </div>
+    </footer>
 
-    // Modal Functionality
-    const modal = document.getElementById('transactionModal');
-    const addBtn = document.getElementById('addTransactionBtn');
-    const closeBtn = document.querySelector('.close-btn');
-    const cancelBtn = document.getElementById('cancelBtn');
-    const saveBtn = document.getElementById('saveBtn');
+    <script>
+        // Particle System
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.particleCount = 200;
+                this.swirlForce = 3;
+                this.connectionRadius = 150;
+                this.colorTheme = 'amber';
+                this.mouse = { x: 0, y: 0, radius: 100 };
+                this.audioContext = null;
+                this.oscillator = null;
+                this.gainNode = null;
+                this.isAudioActive = false;
+                
+                this.resize();
+                this.initParticles();
+                this.setupEventListeners();
+                this.animate();
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+            
+            initParticles() {
+                this.particles = [];
+                for (let i = 0; i < this.particleCount; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 3 + 1,
+                        speedX: Math.random() * 2 - 1,
+                        speedY: Math.random() * 2 - 1,
+                        color: this.getColor()
+                    });
+                }
+            }
+            
+            getColor() {
+                switch(this.colorTheme) {
+                    case 'amber': return '#f59e0b';
+                    case 'cyan': return '#0ea5e9';
+                    case 'crimson': return '#ef4444';
+                    default: return '#f59e0b';
+                }
+            }
+            
+            setupEventListeners() {
+                window.addEventListener('resize', () => this.resize());
+                
+                // Mouse tracking
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+                });
+                
+                // Click for shockwave
+                window.addEventListener('click', (e) => {
+                    this.createShockwave(e.clientX, e.clientY);
+                });
+                
+                // FX Lab controls
+                document.getElementById('particle-count').addEventListener('input', (e) => {
+                    this.particleCount = parseInt(e.target.value);
+                    this.initParticles();
+                });
+                
+                document.getElementById('swirl-force').addEventListener('input', (e) => {
+                    this.swirlForce = parseInt(e.target.value);
+                });
+                
+                document.getElementById('connection-radius').addEventListener('input', (e) => {
+                    this.connectionRadius = parseInt(e.target.value);
+                });
+                
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.colorTheme = e.target.dataset.theme;
+                        this.initParticles();
+                    });
+                });
+                
+                document.getElementById('shockwave-btn').addEventListener('click', () => {
+                    this.createShockwave(this.canvas.width/2, this.canvas.height/2);
+                });
+                
+                // Audio toggle
+                document.getElementById('audio-toggle').addEventListener('click', () => {
+                    this.toggleAudio();
+                });
+            }
+            
+            createShockwave(x, y) {
+                // Create visual shockwave effect
+                const shockwave = document.createElement('div');
+                shockwave.style.position = 'absolute';
+                shockwave.style.left = x + 'px';
+                shockwave.style.top = y + 'px';
+                shockwave.style.width = '0px';
+                shockwave.style.height = '0px';
+                shockwave.style.borderRadius = '50%';
+                shockwave.style.border = '2px solid ' + this.getColor();
+                shockwave.style.transform = 'translate(-50%, -50%)';
+                shockwave.style.pointerEvents = 'none';
+                document.body.appendChild(shockwave);
+                
+                // Animate shockwave
+                let size = 0;
+                const grow = () => {
+                    size += 10;
+                    shockwave.style.width = size + 'px';
+                    shockwave.style.height = size + 'px';
+                    shockwave.style.opacity = (1 - size/200).toString();
+                    
+                    if (size < 200) {
+                        requestAnimationFrame(grow);
+                    } else {
+                        document.body.removeChild(shockwave);
+                    }
+                };
+                grow();
+            }
+            
+            toggleAudio() {
+                if (!this.isAudioActive) {
+                    this.initAudio();
+                    this.isAudioActive = true;
+                } else {
+                    this.stopAudio();
+                    this.isAudioActive = false;
+                }
+            }
+            
+            initAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.oscillator = this.audioContext.createOscillator();
+                    this.gainNode = this.audioContext.createGain();
+                    
+                    this.oscillator.type = 'sine';
+                    this.oscillator.frequency.setValueAtTime(110, this.audioContext.currentTime);
+                    this.gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+                    
+                    this.oscillator.connect(this.gainNode);
+                    this.gainNode.connect(this.audioContext.destination);
+                    
+                    this.oscillator.start();
+                } catch (e) {
+                    console.log('Audio not supported');
+                }
+            }
+            
+            stopAudio() {
+                if (this.oscillator) {
+                    this.oscillator.stop();
+                    this.oscillator = null;
+                }
+            }
+            
+            update() {
+                // Update particles
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    
+                    // Mouse interaction
+                    const dx = p.x - this.mouse.x;
+                    const dy = p.y - this.mouse.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < this.mouse.radius) {
+                        const force = (this.mouse.radius - distance) / this.mouse.radius;
+                        const angle = Math.atan2(dy, dx);
+                        
+                        p.speedX += Math.cos(angle) * force * this.swirlForce;
+                        p.speedY += Math.sin(angle) * force * this.swirlForce;
+                    }
+                    
+                    // Apply velocity
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    
+                    // Boundary check
+                    if (p.x < 0 || p.x > this.canvas.width) p.speedX *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.speedY *= -1;
+                    
+                    // Slow down particles
+                    p.speedX *= 0.99;
+                    p.speedY *= 0.99;
+                }
+            }
+            
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw connections
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const p1 = this.particles[i];
+                        const p2 = this.particles[j];
+                        
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < this.connectionRadius) {
+                            const opacity = 1 - distance / this.connectionRadius;
+                            this.ctx.beginPath();
+                            this.ctx.strokeStyle = p1.color + Math.floor(opacity * 100).toString(16).padStart(2, '0');
+                            this.ctx.lineWidth = 0.5;
+                            this.ctx.moveTo(p1.x, p1.y);
+                            this.ctx.lineTo(p2.x, p2.y);
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+                
+                // Draw particles
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.fill();
+                }
+            }
+            
+            animate() {
+                this.update();
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+        
+        // 3D Tilt Cards
+        class TiltCard {
+            constructor(card) {
+                this.card = card;
+                this.cardImg = card.querySelector('.card-img');
+                this.cardContent = card.querySelector('.card-content');
+                this.init();
+            }
+            
+            init() {
+                this.card.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+                this.card.addEventListener('mouseenter', () => this.handleMouseEnter());
+                this.card.addEventListener('mouseleave', () => this.handleMouseLeave());
+            }
+            
+            handleMouseMove(e) {
+                const rect = this.card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateY = ((x - centerX) / centerX) * 15;
+                const rotateX = -((y - centerY) / centerY) * 15;
+                
+                this.card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+                
+                // Spotlight effect
+                const spotlight = document.createElement('div');
+                spotlight.style.position = 'absolute';
+                spotlight.style.width = '200px';
+                spotlight.style.height = '200px';
+                spotlight.style.borderRadius = '50%';
+                spotlight.style.background = 'radial-gradient(circle, rgba(245,158,11,0.3) 0%, transparent 70%)';
+                spotlight.style.left = (e.clientX - 100) + 'px';
+                spotlight.style.top = (e.clientY - 100) + 'px';
+                spotlight.style.pointerEvents = 'none';
+                spotlight.style.zIndex = '10';
+                document.body.appendChild(spotlight);
+                
+                setTimeout(() => {
+                    document.body.removeChild(spotlight);
+                }, 100);
+            }
+            
+            handleMouseEnter() {
+                this.card.style.transition = 'transform 0.1s ease-out';
+            }
 
-    addBtn.addEventListener('click', () => {
-      modal.classList.add('active');
-      document.getElementById('date').valueAsDate = new Date();
-    });
+            handleMouseLeave() {
+                this.card.style.transition = 'transform 0.5s ease-out';
+                this.card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            }
+        }
 
-    closeBtn.addEventListener('click', () => {
-      modal.classList.remove('active');
-    });
+        // Initialize interactive systems
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('particle-canvas');
+            if (canvas) new ParticleSystem(canvas);
 
-    cancelBtn.addEventListener('click', () => {
-      modal.classList.remove('active');
-    });
+            document.querySelectorAll('.card').forEach(card => new TiltCard(card));
 
-    saveBtn.addEventListener('click', () => {
-      const description = document.getElementById('description').value;
-      const amount = document.getElementById('amount').value;
-      const type = document.getElementById('type').value;
-      const category = document.getElementById('category').value;
-      const date = document.getElementById('date').value;
+            const fxToggle = document.getElementById('fx-toggle');
+            const fxLab = document.getElementById('fx-lab');
+            if (fxToggle && fxLab) {
+                fxToggle.addEventListener('click', () => fxLab.classList.toggle('active'));
+            }
 
-      if (description && amount && date) {
-        const transaction = {
-          id: Date.now(),
-          description,
-          amount: parseFloat(amount),
-          type,
-          category,
-          date
-        };
-
-        // Save to localStorage
-        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-        transactions.push(transaction);
-        localStorage.setItem('transactions', JSON.stringify(transactions));
-
-        // Update UI
-        renderTransactions();
-        modal.classList.remove('active');
-        document.getElementById('description').value = '';
-        document.getElementById('amount').value = '';
-      }
-    });
-
-    // Close modal when clicking outside
-    window.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('active');
-      }
-    });
-
-    // Transactions Table
-    const transactionsTableBody = document.getElementById('transactionsTableBody');
-    const searchInput = document.querySelector('.search-input');
-    const filterPills = document.querySelectorAll('.filter-pill');
-    const kpiValues = document.querySelectorAll('.kpi-value');
-    let activeFilter = 'all';
-
-    const SEED_TRANSACTIONS = [
-      { id: 1, description: 'Monthly Product Engineering Salary', amount: 4250.00, type: 'income', category: 'salary', date: '2026-12-01' },
-      { id: 2, description: 'Apartment Rent — Milan Center', amount: 1180.00, type: 'expense', category: 'rent', date: '2026-12-02' },
-      { id: 3, description: 'Esselunga Weekly Groceries', amount: 142.60, type: 'expense', category: 'groceries', date: '2026-12-03' },
-      { id: 4, description: 'Client Consulting Retainer', amount: 850.00, type: 'income', category: 'other', date: '2026-12-03' },
-      { id: 5, description: 'ATM Metro & High-Speed Rail', amount: 68.50, type: 'expense', category: 'transport', date: '2026-12-04' },
-      { id: 6, description: 'Fiber Internet & Electricity', amount: 94.20, type: 'expense', category: 'utilities', date: '2026-12-04' },
-      { id: 7, description: 'Cinema & Dinner with Friends', amount: 76.00, type: 'expense', category: 'entertainment', date: '2026-12-04' }
-    ];
-
-    if (!localStorage.getItem('transactions')) {
-      localStorage.setItem('transactions', JSON.stringify(SEED_TRANSACTIONS));
-    }
-
-    function fmtEur(n) {
-      return '€' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function deleteTransaction(id) {
-      const txs = (JSON.parse(localStorage.getItem('transactions')) || []).filter(t => t.id !== id);
-      localStorage.setItem('transactions', JSON.stringify(txs));
-      renderTransactions();
-    }
-
-    function renderTransactions() {
-      const all = JSON.parse(localStorage.getItem('transactions')) || [];
-      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-
-      const income = all.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      const expenses = all.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const balance = income - expenses;
-      const savingsRate = income > 0 ? Math.max(0, ((income - expenses) / income) * 100) : 0;
-
-      if (kpiValues.length >= 4) {
-        kpiValues[0].textContent = fmtEur(balance);
-        kpiValues[1].textContent = fmtEur(income);
-        kpiValues[2].textContent = fmtEur(expenses);
-        kpiValues[3].textContent = savingsRate.toFixed(1) + '%';
-      }
-
-      const filtered = all.filter(t => {
-        if (activeFilter !== 'all' && t.type !== activeFilter) return false;
-        if (q && !t.description.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      transactionsTableBody.innerHTML = filtered.map(t => `
-        <tr>
-          <td>${t.description}</td>
-          <td><span style="text-transform:capitalize;opacity:.85">${t.category}</span></td>
-          <td style="font-variant-numeric:tabular-nums;font-weight:600;color:${t.type === 'income' ? '#10b981' : '#ef4444'}">
-            ${t.type === 'income' ? '+' : '-'}${fmtEur(t.amount)}
-          </td>
-          <td style="font-variant-numeric:tabular-nums;opacity:.75">${t.date}</td>
-          <td><button class="btn" style="padding:4px 10px;font-size:12px" onclick="deleteTransaction(${t.id})">Delete</button></td>
-        </tr>
-      `).join('');
-    }
-
-    filterPills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        filterPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        activeFilter = pill.textContent.trim().toLowerCase();
-        renderTransactions();
-      });
-    });
-
-    if (searchInput) searchInput.addEventListener('input', renderTransactions);
-
-    const exportBtn = document.getElementById('exportCsvBtn') || document.querySelector('[id*="export"], [class*="export"]');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', () => {
-        const rows = JSON.parse(localStorage.getItem('transactions')) || [];
-        const csv = ['Description,Category,Type,Amount,Date', ...rows.map(r => `"${r.description}",${r.category},${r.type},${r.amount},${r.date}`)].join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        a.download = 'pulseflow-transactions.csv';
-        a.click();
-      });
-    }
-
-    renderTransactions();
-  </script>
+            // Hero subtle mouse parallax
+            const heroBg = document.querySelector('.hero-bg');
+            if (heroBg) {
+                window.addEventListener('mousemove', (e) => {
+                    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                    heroBg.style.transform = `scale(1.06) translate(${x}px, ${y}px)`;
+                });
+            }
+        });
+    </script>
 </body>
 </html>
