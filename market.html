@@ -1,0 +1,685 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRONOS // LOCAL ENGINE - Live Market Terminal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #050608;
+      --card-bg: rgba(15, 17, 23, 0.7);
+      --text-primary: #F9FAFB;
+      --text-secondary: #9CA3AF;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --crimson: #EF4444;
+      --grid-line: rgba(255, 255, 255, 0.08);
+      --tooltip-bg: rgba(10, 11, 14, 0.9);
+      --tooltip-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--card-bg);
+      border-bottom: inset 0 1px 0 rgba(255,255,255,0.14);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar a {
+      color: var(--amber);
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .pair-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pair-btn {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pair-btn:hover, .pair-btn.active {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: var(--amber);
+    }
+
+    .timeframe-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .timeframe-btn {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .timeframe-btn:hover, .timeframe-btn.active {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--emerald);
+    }
+
+    .market-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: 'Instrument Serif', serif;
+      font-size: 16px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .stat-value {
+      font-weight: 600;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .change-positive {
+      color: var(--emerald);
+    }
+
+    .change-negative {
+      color: var(--crimson);
+    }
+
+    .feed-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .feed-badge.live {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+    }
+
+    .feed-badge.simulated {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+    }
+
+    /* Main Content */
+    .main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Chart Panel */
+    .chart-panel {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .chart-container {
+      flex: 1;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .tooltip {
+      position: absolute;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--tooltip-border);
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .tooltip-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .tooltip-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 320px;
+      background: var(--card-bg);
+      border-left: inset 0 1px 0 rgba(255,255,255,0.14);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Order Book */
+    .order-book {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+
+    .order-asks {
+      color: var(--crimson);
+    }
+
+    .order-bids {
+      color: var(--emerald);
+    }
+
+    .depth-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .depth-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .ask-depth {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .bid-depth {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .spread-bar {
+      height: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .spread-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: var(--amber);
+      border-radius: 2px;
+    }
+
+    /* Risk Calculator */
+    .risk-calculator {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .input-field {
+      background: rgba(10, 11, 14, 0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      width: 140px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .calc-result {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(10, 11, 14, 0.5);
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .result-label {
+      color: var(--text-secondary);
+    }
+
+    .result-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .risk-positive {
+      color: var(--emerald);
+    }
+
+    .risk-negative {
+      color: var(--crimson);
+    }
+
+    .risk-neutral {
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--card-bg);
+      border-top: inset 0 1px 0 rgba(255,255,255,0.14);
+      padding: 12px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .sidebar {
+        width: 280px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .main-content {
+        flex-direction: column;
+      }
+      
+      .chart-panel {
+        padding: 12px;
+      }
+      
+      .sidebar {
+        width: 100%;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <a href="index.html">← Back to KRONOS</a>
+    <div class="pair-selector">
+      <button class="pair-btn active" data-symbol="BTCUSDT">BTCUSDT</button>
+      <button class="pair-btn" data-symbol="ETHUSDT">ETHUSDT</button>
+      <button class="pair-btn" data-symbol="SOLUSDT">SOLUSDT</button>
+      <button class="pair-btn" data-symbol="BNBUSDT">BNBUSDT</button>
+    </div>
+    <div class="timeframe-selector">
+      <button class="timeframe-btn active" data-interval="1m">1m</button>
+      <button class="timeframe-btn" data-interval="5m">5m</button>
+      <button class="timeframe-btn" data-interval="15m">15m</button>
+      <button class="timeframe-btn" data-interval="1h">1h</button>
+    </div>
+    <div class="market-stats">
+      <div class="stat">
+        <span class="stat-value">$63,245.78</span>
+        <span class="stat-change change-positive">+2.34%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">$64,123.45</span>
+        <span class="stat-change change-positive">+1.23%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">$62,345.67</span>
+        <span class="stat-change change-negative">-0.45%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">2.34M</span>
+        <span class="stat-change">24h Volume</span>
+      </div>
+    </div>
+    <div class="feed-badge live">BINANCE LIVE</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Chart Panel -->
+    <div class="chart-panel">
+      <div class="chart-container">
+        <canvas id="candlestickChart"></canvas>
+        <div class="tooltip" id="chartTooltip"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Order Book -->
+      <div>
+        <div class="section-title">ORDER BOOK</div>
+        <div class="order-book">
+          <div id="asksContainer"></div>
+          <div class="spread-bar" id="spreadInfo" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#F59E0B;height:24px;">Spread: --</div>
+          <div id="bidsContainer"></div>
+        </div>
+      </div>
+
+      <!-- Position & Risk/Reward Calculator -->
+      <div class="risk-calculator">
+        <div class="section-title">POSITION &amp; RISK CALCULATOR</div>
+        <div class="input-group">
+          <div class="input-row"><span class="input-label">Account ($)</span><input class="input-field" id="calcAccount" type="number" value="10000"></div>
+          <div class="input-row"><span class="input-label">Risk (%)</span><input class="input-field" id="calcRisk" type="number" step="0.1" value="1.0"></div>
+          <div class="input-row"><span class="input-label">Entry ($)</span><input class="input-field" id="calcEntry" type="number" step="0.01" value="96400"></div>
+          <div class="input-row"><span class="input-label">Stop Loss ($)</span><input class="input-field" id="calcStop" type="number" step="0.01" value="95200"></div>
+          <div class="input-row"><span class="input-label">Take Profit ($)</span><input class="input-field" id="calcTarget" type="number" step="0.01" value="99400"></div>
+        </div>
+        <div class="calc-result" id="calcOutput">
+          <div class="result-row"><span class="result-label">Side / R:R</span><span class="result-value risk-positive" id="resRR">--</span></div>
+          <div class="result-row"><span class="result-label">Risk / Reward</span><span class="result-value" id="resRiskRew">--</span></div>
+          <div class="result-row"><span class="result-label">Position Size</span><span class="result-value" id="resPos">--</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Market Engine generated locally by Gemma 4 31B Dense FP8 (33.26 GB) · Terminal UI generated locally by Qwen3-Coder-30B-A3B FP8 (31.18 GB) on 1× RTX 5070 12 GB.
+  </div>
+
+  <script src="market-engine.js"></script>
+  <script>
+    let currentSymbol = 'BTCUSDT';
+    let currentInterval = '5m';
+    let lastData = null;
+    let mousePos = null;
+
+    const canvas = document.getElementById('candlestickChart');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('chartTooltip');
+
+    function fmt(n, d = 2) {
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function updateCalculator() {
+      if (!window.KronosMarketEngine) return;
+      const acc = parseFloat(document.getElementById('calcAccount').value) || 0;
+      const risk = parseFloat(document.getElementById('calcRisk').value) || 0;
+      const entry = parseFloat(document.getElementById('calcEntry').value) || 0;
+      const stop = parseFloat(document.getElementById('calcStop').value) || 0;
+      const target = parseFloat(document.getElementById('calcTarget').value) || 0;
+      const r = window.KronosMarketEngine.computeRiskReward(acc, risk, entry, stop, target);
+      document.getElementById('resRR').textContent = `${r.side} · 1:${r.rrRatio.toFixed(2)}`;
+      document.getElementById('resRiskRew').textContent = `-$${fmt(r.riskUsd,0)} / +$${fmt(r.rewardUsd,0)}`;
+      document.getElementById('resPos').textContent = `${r.positionUnits.toFixed(4)} ($${fmt(r.positionNotional,0)})`;
+    }
+
+    function drawChart() {
+      if (!lastData || !lastData.candles || !lastData.candles.length) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(320, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width, H = rect.height;
+      const padL = 12, padR = 74, padT = 18, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const candles = lastData.candles;
+      const ema9 = window.KronosMarketEngine.computeEMA(candles, 9);
+      const ema21 = window.KronosMarketEngine.computeEMA(candles, 21);
+
+      let minP = Infinity, maxP = -Infinity, maxV = 0;
+      candles.forEach(c => {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+        if (c.v > maxV) maxV = c.v;
+      });
+      const padP = (maxP - minP) * 0.08 || 1;
+      minP -= padP; maxP += padP;
+
+      const yOf = p => padT + (1 - (p - minP) / (maxP - minP)) * (plotH * 0.82);
+      const stepX = plotW / candles.length;
+
+      ctx.fillStyle = '#07090d';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '11px JetBrains Mono, monospace';
+      for (let i = 0; i <= 5; i++) {
+        const p = minP + (maxP - minP) * (i / 5);
+        const y = yOf(p);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillText(fmt(p, p < 10 ? 3 : 2), W - padR + 6, y + 4);
+      }
+
+      // Volume + Candles
+      candles.forEach((c, i) => {
+        const x = padL + i * stepX + stepX * 0.5;
+        const up = c.c >= c.o;
+        const col = up ? '#10B981' : '#EF4444';
+        const vH = (c.v / (maxV || 1)) * (plotH * 0.16);
+        ctx.fillStyle = up ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)';
+        ctx.fillRect(x - stepX * 0.35, padT + plotH - vH, Math.max(1, stepX * 0.7), vH);
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
+
+        const y1 = yOf(c.o), y2 = yOf(c.c);
+        ctx.fillStyle = col;
+        ctx.fillRect(x - stepX * 0.32, Math.min(y1, y2), Math.max(2, stepX * 0.64), Math.max(1.5, Math.abs(y2 - y1)));
+      });
+
+      // EMA 9 & EMA 21
+      const drawLine = (arr, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = padL + i * stepX + stepX * 0.5, y = yOf(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawLine(ema9, '#F59E0B');
+      drawLine(ema21, '#38BDF8');
+
+      // Last price line
+      const lastP = candles[candles.length - 1].c;
+      const ly = yOf(lastP);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#F59E0B';
+      ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(W - padR, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(W - padR + 2, ly - 9, padR - 4, 18);
+      ctx.fillStyle = '#050608';
+      ctx.fillText(fmt(lastP, lastP < 10 ? 3 : 2), W - padR + 6, ly + 4);
+
+      // Crosshair tooltip
+      if (mousePos && mousePos.x >= padL && mousePos.x <= W - padR) {
+        const idx = Math.min(candles.length - 1, Math.max(0, Math.floor((mousePos.x - padL) / stepX)));
+        const c = candles[idx];
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.beginPath(); ctx.moveTo(mousePos.x, padT); ctx.lineTo(mousePos.x, H - padB); ctx.stroke();
+        if (tooltip) {
+          tooltip.style.display = 'block';
+          tooltip.style.left = Math.min(W - 190, mousePos.x + 12) + 'px';
+          tooltip.style.top = '16px';
+          tooltip.innerHTML = `O: ${fmt(c.o)}<br>H: ${fmt(c.h)}<br>L: ${fmt(c.l)}<br>C: ${fmt(c.c)}<br>V: ${fmt(c.v, 1)}`;
+        }
+      } else if (tooltip) {
+        tooltip.style.display = 'none';
+      }
+    }
+
+    function renderBook(data) {
+      const asksEl = document.getElementById('asksContainer');
+      const bidsEl = document.getElementById('bidsContainer');
+      const maxQ = Math.max(...data.asks.map(a => a[1]), ...data.bids.map(b => b[1]), 0.001);
+      asksEl.innerHTML = data.asks.slice(0, 8).reverse().map(([p, q]) =>
+        `<div class="order-row order-asks"><span>${fmt(p)}</span><span>${q.toFixed(3)}</span><div class="depth-bar"><div class="depth-fill ask-depth" style="width:${Math.min(100, (q/maxQ)*100).toFixed(0)}%"></div></div></div>`
+      ).join('');
+      bidsEl.innerHTML = data.bids.slice(0, 8).map(([p, q]) =>
+        `<div class="order-row order-bids"><span>${fmt(p)}</span><span>${q.toFixed(3)}</span><div class="depth-bar"><div class="depth-fill bid-depth" style="width:${Math.min(100, (q/maxQ)*100).toFixed(0)}%"></div></div></div>`
+      ).join('');
+      document.getElementById('spreadInfo').textContent = `SPREAD: $${fmt(data.spread, 2)}`;
+    }
+
+    async function refresh() {
+      const data = await window.KronosMarketEngine.fetchMarketData(currentSymbol, currentInterval);
+      lastData = data;
+      const stats = document.querySelectorAll('.market-stats .stat');
+      if (stats.length >= 4) {
+        stats[0].querySelector('.stat-value').textContent = '$' + fmt(data.ticker.price);
+        const ch = stats[0].querySelector('.stat-change');
+        ch.textContent = (data.ticker.changePct >= 0 ? '+' : '') + data.ticker.changePct.toFixed(2) + '%';
+        ch.className = 'stat-change ' + (data.ticker.changePct >= 0 ? 'change-positive' : 'change-negative');
+        stats[1].querySelector('.stat-value').textContent = '$' + fmt(data.ticker.high24h);
+        stats[1].querySelector('.stat-change').textContent = '24h High';
+        stats[2].querySelector('.stat-value').textContent = '$' + fmt(data.ticker.low24h);
+        stats[2].querySelector('.stat-change').textContent = '24h Low';
+        stats[3].querySelector('.stat-value').textContent = fmt(data.ticker.volume24h, 0);
+      }
+      const badge = document.querySelector('.feed-badge');
+      if (badge) {
+        badge.textContent = data.live ? 'BINANCE LIVE' : 'SIMULATED FEED';
+        badge.style.borderColor = data.live ? '#10B981' : '#F59E0B';
+        badge.style.color = data.live ? '#10B981' : '#F59E0B';
+      }
+      renderBook(data);
+      drawChart();
+      updateCalculator();
+    }
+
+    document.querySelectorAll('.pair-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.pair-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSymbol = btn.dataset.symbol;
+      refresh().then(() => {
+        if (lastData) {
+          const p = lastData.ticker.price;
+          document.getElementById('calcEntry').value = p.toFixed(2);
+          document.getElementById('calcStop').value = (p * 0.985).toFixed(2);
+          document.getElementById('calcTarget').value = (p * 1.03).toFixed(2);
+          updateCalculator();
+        }
+      });
+    }));
+    document.querySelectorAll('.timeframe-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentInterval = btn.dataset.interval;
+      refresh();
+    }));
+    ['calcAccount','calcRisk','calcEntry','calcStop','calcTarget'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalculator);
+    });
+    canvas.addEventListener('mousemove', e => {
+      const r = canvas.getBoundingClientRect();
+      mousePos = { x: e.clientX - r.left, y: e.clientY - r.top };
+      drawChart();
+    });
+    canvas.addEventListener('mouseleave', () => { mousePos = null; drawChart(); });
+    window.addEventListener('resize', drawChart);
+
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>

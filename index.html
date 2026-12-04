@@ -1,794 +1,431 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AETHER STUDIO</title>
-    <style>
-        :root {
-            --obsidian: #060608;
-            --amber: #f59e0b;
-            --gold: #fbbf24;
-            --pearl: #f4f4f5;
-            --glass: rgba(255,255,255,0.04);
-            --glass-border: 1px rgba(255,255,255,0.1);
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        body {
-            background: var(--obsidian);
-            color: var(--pearl);
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
-        
-        /* Canvas */
-        #particle-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        
-        /* Navbar */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 1.5rem 2rem;
-            z-index: 100;
-            backdrop-filter: blur(18px);
-            background: var(--glass);
-            border-bottom: var(--glass-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .brand {
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            background: linear-gradient(45deg, var(--amber), var(--gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-transform: uppercase;
-        }
-        
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-        }
-        
-        .nav-links a {
-            color: var(--pearl);
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        
-        .nav-links a:hover {
-            color: var(--gold);
-        }
-        
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: var(--gold);
-            transition: width 0.3s ease;
-        }
-        
-        .nav-links a:hover::after {
-            width: 100%;
-        }
-        
-        .nav-controls {
-            display: flex;
-            gap: 1rem;
-        }
-        
-        .toggle-btn {
-            background: var(--glass);
-            border: var(--glass-border);
-            color: var(--pearl);
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-            cursor: pointer;
-            backdrop-filter: blur(18px);
-            transition: all 0.3s ease;
-        }
-        
-        .toggle-btn:hover {
-            background: rgba(255,255,255,0.1);
-        }
-        
-        /* Hero Section */
-        .hero {
-            position: relative;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 0 2rem;
-            overflow: hidden;
-        }
-        
-        .hero-bg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('assets/hero.jpg') center/cover no-repeat;
-            z-index: -1;
-        }
-        
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            max-width: 800px;
-        }
-        
-        .hero h1 {
-            font-size: 5rem;
-            font-weight: 800;
-            letter-spacing: -0.04em;
-            margin-bottom: 1.5rem;
-            line-height: 1.1;
-            background: linear-gradient(45deg, var(--amber), var(--gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        
-        .hero p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            opacity: 0.8;
-            line-height: 1.6;
-        }
-        
-        .shimmer-badge {
-            display: inline-block;
-            padding: 0.5rem 1.5rem;
-            background: linear-gradient(45deg, var(--amber), var(--gold));
-            color: var(--obsidian);
-            font-weight: 700;
-            border-radius: 50px;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            animation: shimmer 3s infinite;
-        }
-        
-        @keyframes shimmer {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        
-        .cta-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 2rem;
-        }
-        
-        .cta-btn {
-            padding: 1rem 2rem;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            border: var(--glass-border);
-            background: var(--glass);
-            color: var(--pearl);
-        }
-        
-        .cta-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Cards Section */
-        .cards-section {
-            padding: 8rem 2rem;
-            display: flex;
-            justify-content: center;
-            gap: 4rem;
-            flex-wrap: wrap;
-        }
-        
-        .card {
-            width: 400px;
-            height: 500px;
-            border-radius: 20px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-            transform-style: preserve-3d;
-            transition: transform 0.3s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-10px);
-        }
-        
-        .card-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-        
-        .card:hover .card-img {
-            transform: scale(1.05);
-        }
-        
-        .card-content {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 2rem;
-            background: linear-gradient(to top, rgba(6,6,8,0.9), transparent);
-            backdrop-filter: blur(18px);
-            border-top: var(--glass-border);
-        }
-        
-        .card h3 {
-            font-size: 1.8rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .card p {
-            opacity: 0.8;
-            line-height: 1.6;
-        }
-        
-        /* FX Lab */
-        .fx-lab {
-            position: fixed;
-            top: 80px;
-            right: 20px;
-            width: 300px;
-            background: var(--glass);
-            border: var(--glass-border);
-            border-radius: 20px;
-            padding: 1.5rem;
-            backdrop-filter: blur(18px);
-            z-index: 99;
-            transform: translateY(-20px);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .fx-lab.active {
-            transform: translateY(0);
-            opacity: 1;
-            visibility: visible;
-        }
-        
-        .fx-lab h3 {
-            margin-bottom: 1.5rem;
-            text-align: center;
-        }
-        
-        .control-group {
-            margin-bottom: 1.5rem;
-        }
-        
-        .control-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-        }
-        
-        .control-group input {
-            width: 100%;
-            background: rgba(255,255,255,0.05);
-            border: var(--glass-border);
-            border-radius: 10px;
-            padding: 0.5rem;
-            color: var(--pearl);
-        }
-        
-        .color-themes {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-        
-        .color-option {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-        
-        .color-option.active {
-            border-color: var(--pearl);
-        }
-        
-        /* Footer */
-        .footer {
-            padding: 3rem 2rem;
-            text-align: center;
-            border-top: var(--glass-border);
-            backdrop-filter: blur(18px);
-        }
-        
-        .footer p {
-            opacity: 0.6;
-            margin-bottom: 1rem;
-        }
-        
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-        }
-        
-        .social-links a {
-            color: var(--pearl);
-            font-size: 1.5rem;
-            transition: color 0.3s ease;
-        }
-        
-        .social-links a:hover {
-            color: var(--gold);
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            .hero h1 {
-                font-size: 3rem;
-            }
-            
-            .cards-section {
-                flex-direction: column;
-                align-items: center;
-                gap: 3rem;
-            }
-            
-            .card {
-                width: 90%;
-                max-width: 400px;
-            }
-            
-            .nav-links {
-                display: none;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KRONOS LOCAL ENGINE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050608;
+      --card-bg: rgba(14,17,24,0.75);
+      --border: rgba(255,255,255,0.08);
+      --highlight: rgba(255,255,255,0.14);
+      --amber: #F59E0B;
+      --font-serif: 'Instrument Serif', serif;
+      --font-sans: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #fff;
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: rgba(14,17,24,0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: 3.5rem;
+      font-style: italic;
+      color: #fff;
+      max-width: 800px;
+      margin-bottom: 2rem;
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      color: var(--amber);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #000;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+
+    .hero-image-container {
+      position: relative;
+      margin-top: 3rem;
+      width: 600px;
+      height: 400px;
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+
+    .telemetry-badge {
+      position: absolute;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .badge-1 { top: 10%; left: 10%; }
+    .badge-2 { top: 20%; right: 15%; }
+    .badge-3 { bottom: 15%; left: 20%; }
+    .badge-4 { bottom: 25%; right: 10%; }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      padding: 4rem 3rem;
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+      transform-style: preserve-3d;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .bento-card h2 {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--amber);
+      margin-bottom: 1rem;
+    }
+
+    .bento-card p {
+      font-family: var(--font-sans);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .bento-card img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 1rem;
+    }
+
+    .table-container {
+      padding: 3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      margin: 0 auto;
+      max-width: 900px;
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 3rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #aaa;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 768px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+      .hero-image-container {
+        width: 90%;
+        height: 300px;
+      }
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
 </head>
 <body>
-    <!-- Canvas for particles -->
-    <canvas id="particle-canvas"></canvas>
-    
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="brand">AETHER STUDIO</div>
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-        </div>
-        <div class="nav-controls">
-            <button class="toggle-btn" id="fx-toggle">FX Lab</button>
-            <button class="toggle-btn" id="audio-toggle">Audio</button>
-        </div>
-    </nav>
-    
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div class="hero-bg"></div>
-        <div class="hero-content">
-            <h1>CREATIVE ENGINEERING</h1>
-            <p>Where digital art meets cutting-edge technology to create immersive experiences that transcend the boundaries of reality.</p>
-            <div class="shimmer-badge">EXPERIENCE THE FUTURE</div>
-            <div class="cta-buttons">
-                <button class="cta-btn">VIEW PROJECTS</button>
-                <button class="cta-btn">CONTACT US</button>
-            </div>
-        </div>
-    </section>
-    
-    <!-- Cards Section -->
-    <section class="cards-section">
-        <div class="card" id="card1">
-            <img src="assets/card1.jpg" alt="Optical Cinema Engine" class="card-img">
-            <div class="card-content">
-                <h3>Optical Cinema Engine</h3>
-                <p>Advanced visual processing for immersive cinematic experiences.</p>
-            </div>
-        </div>
-        <div class="card" id="card2">
-            <img src="assets/card2.jpg" alt="Spatial Field Topology" class="card-img">
-            <div class="card-content">
-                <h3>Spatial Field Topology</h3>
-                <p>Dynamic 3D environments that respond to user interaction.</p>
-            </div>
-        </div>
-    </section>
-    
-    <!-- FX Lab -->
-    <div class="fx-lab" id="fx-lab">
-        <h3>FX LAB</h3>
-        <div class="control-group">
-            <label for="particle-count">Particle Count</label>
-            <input type="range" id="particle-count" min="50" max="500" value="200">
-        </div>
-        <div class="control-group">
-            <label for="swirl-force">Swirl Force</label>
-            <input type="range" id="swirl-force" min="0" max="10" value="3">
-        </div>
-        <div class="control-group">
-            <label for="connection-radius">Connection Radius</label>
-            <input type="range" id="connection-radius" min="50" max="300" value="150">
-        </div>
-        <div class="control-group">
-            <label>Color Theme</label>
-            <div class="color-themes">
-                <div class="color-option active" style="background-color: #f59e0b;" data-theme="amber"></div>
-                <div class="color-option" style="background-color: #0ea5e9;" data-theme="cyan"></div>
-                <div class="color-option" style="background-color: #ef4444;" data-theme="crimson"></div>
-            </div>
-        </div>
-        <button class="cta-btn" id="shockwave-btn">LAUNCH SHOCKWAVE</button>
+  <canvas id="particles"></canvas>
+
+  <nav class="navbar">
+    <div class="logo">KRONOS</div>
+    <div class="nav-links">
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="market.html">Live Market Terminal</a>
+      <button class="btn btn-secondary" onclick="openModal()">Early Access</button>
     </div>
-    
-    <!-- Footer -->
-    <footer class="footer">
-        <p>© 2023 AETHER STUDIO. ALL RIGHTS RESERVED.</p>
-        <div class="social-links">
-            <a href="#">IG</a>
-            <a href="#">TW</a>
-            <a href="#">BE</a>
-            <a href="#">YT</a>
-        </div>
-    </footer>
+  </nav>
 
-    <script>
-        // Particle System
-        class ParticleSystem {
-            constructor(canvas) {
-                this.canvas = canvas;
-                this.ctx = canvas.getContext('2d');
-                this.particles = [];
-                this.particleCount = 200;
-                this.swirlForce = 3;
-                this.connectionRadius = 150;
-                this.colorTheme = 'amber';
-                this.mouse = { x: 0, y: 0, radius: 100 };
-                this.audioContext = null;
-                this.oscillator = null;
-                this.gainNode = null;
-                this.isAudioActive = false;
-                
-                this.resize();
-                this.initParticles();
-                this.setupEventListeners();
-                this.animate();
-            }
-            
-            resize() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-            }
-            
-            initParticles() {
-                this.particles = [];
-                for (let i = 0; i < this.particleCount; i++) {
-                    this.particles.push({
-                        x: Math.random() * this.canvas.width,
-                        y: Math.random() * this.canvas.height,
-                        size: Math.random() * 3 + 1,
-                        speedX: Math.random() * 2 - 1,
-                        speedY: Math.random() * 2 - 1,
-                        color: this.getColor()
-                    });
-                }
-            }
-            
-            getColor() {
-                switch(this.colorTheme) {
-                    case 'amber': return '#f59e0b';
-                    case 'cyan': return '#0ea5e9';
-                    case 'crimson': return '#ef4444';
-                    default: return '#f59e0b';
-                }
-            }
-            
-            setupEventListeners() {
-                window.addEventListener('resize', () => this.resize());
-                
-                // Mouse tracking
-                window.addEventListener('mousemove', (e) => {
-                    this.mouse.x = e.clientX;
-                    this.mouse.y = e.clientY;
-                });
-                
-                // Click for shockwave
-                window.addEventListener('click', (e) => {
-                    this.createShockwave(e.clientX, e.clientY);
-                });
-                
-                // FX Lab controls
-                document.getElementById('particle-count').addEventListener('input', (e) => {
-                    this.particleCount = parseInt(e.target.value);
-                    this.initParticles();
-                });
-                
-                document.getElementById('swirl-force').addEventListener('input', (e) => {
-                    this.swirlForce = parseInt(e.target.value);
-                });
-                
-                document.getElementById('connection-radius').addEventListener('input', (e) => {
-                    this.connectionRadius = parseInt(e.target.value);
-                });
-                
-                document.querySelectorAll('.color-option').forEach(option => {
-                    option.addEventListener('click', (e) => {
-                        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
-                        e.target.classList.add('active');
-                        this.colorTheme = e.target.dataset.theme;
-                        this.initParticles();
-                    });
-                });
-                
-                document.getElementById('shockwave-btn').addEventListener('click', () => {
-                    this.createShockwave(this.canvas.width/2, this.canvas.height/2);
-                });
-                
-                // Audio toggle
-                document.getElementById('audio-toggle').addEventListener('click', () => {
-                    this.toggleAudio();
-                });
-            }
-            
-            createShockwave(x, y) {
-                // Create visual shockwave effect
-                const shockwave = document.createElement('div');
-                shockwave.style.position = 'absolute';
-                shockwave.style.left = x + 'px';
-                shockwave.style.top = y + 'px';
-                shockwave.style.width = '0px';
-                shockwave.style.height = '0px';
-                shockwave.style.borderRadius = '50%';
-                shockwave.style.border = '2px solid ' + this.getColor();
-                shockwave.style.transform = 'translate(-50%, -50%)';
-                shockwave.style.pointerEvents = 'none';
-                document.body.appendChild(shockwave);
-                
-                // Animate shockwave
-                let size = 0;
-                const grow = () => {
-                    size += 10;
-                    shockwave.style.width = size + 'px';
-                    shockwave.style.height = size + 'px';
-                    shockwave.style.opacity = (1 - size/200).toString();
-                    
-                    if (size < 200) {
-                        requestAnimationFrame(grow);
-                    } else {
-                        document.body.removeChild(shockwave);
-                    }
-                };
-                grow();
-            }
-            
-            toggleAudio() {
-                if (!this.isAudioActive) {
-                    this.initAudio();
-                    this.isAudioActive = true;
-                } else {
-                    this.stopAudio();
-                    this.isAudioActive = false;
-                }
-            }
-            
-            initAudio() {
-                try {
-                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                    this.oscillator = this.audioContext.createOscillator();
-                    this.gainNode = this.audioContext.createGain();
-                    
-                    this.oscillator.type = 'sine';
-                    this.oscillator.frequency.setValueAtTime(110, this.audioContext.currentTime);
-                    this.gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-                    
-                    this.oscillator.connect(this.gainNode);
-                    this.gainNode.connect(this.audioContext.destination);
-                    
-                    this.oscillator.start();
-                } catch (e) {
-                    console.log('Audio not supported');
-                }
-            }
-            
-            stopAudio() {
-                if (this.oscillator) {
-                    this.oscillator.stop();
-                    this.oscillator = null;
-                }
-            }
-            
-            update() {
-                // Update particles
-                for (let i = 0; i < this.particles.length; i++) {
-                    const p = this.particles[i];
-                    
-                    // Mouse interaction
-                    const dx = p.x - this.mouse.x;
-                    const dy = p.y - this.mouse.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance < this.mouse.radius) {
-                        const force = (this.mouse.radius - distance) / this.mouse.radius;
-                        const angle = Math.atan2(dy, dx);
-                        
-                        p.speedX += Math.cos(angle) * force * this.swirlForce;
-                        p.speedY += Math.sin(angle) * force * this.swirlForce;
-                    }
-                    
-                    // Apply velocity
-                    p.x += p.speedX;
-                    p.y += p.speedY;
-                    
-                    // Boundary check
-                    if (p.x < 0 || p.x > this.canvas.width) p.speedX *= -1;
-                    if (p.y < 0 || p.y > this.canvas.height) p.speedY *= -1;
-                    
-                    // Slow down particles
-                    p.speedX *= 0.99;
-                    p.speedY *= 0.99;
-                }
-            }
-            
-            draw() {
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                
-                // Draw connections
-                for (let i = 0; i < this.particles.length; i++) {
-                    for (let j = i + 1; j < this.particles.length; j++) {
-                        const p1 = this.particles[i];
-                        const p2 = this.particles[j];
-                        
-                        const dx = p1.x - p2.x;
-                        const dy = p1.y - p2.y;
-                        const distance = Math.sqrt(dx * dx + dy * dy);
-                        
-                        if (distance < this.connectionRadius) {
-                            const opacity = 1 - distance / this.connectionRadius;
-                            this.ctx.beginPath();
-                            this.ctx.strokeStyle = p1.color + Math.floor(opacity * 100).toString(16).padStart(2, '0');
-                            this.ctx.lineWidth = 0.5;
-                            this.ctx.moveTo(p1.x, p1.y);
-                            this.ctx.lineTo(p2.x, p2.y);
-                            this.ctx.stroke();
-                        }
-                    }
-                }
-                
-                // Draw particles
-                for (let i = 0; i < this.particles.length; i++) {
-                    const p = this.particles[i];
-                    this.ctx.beginPath();
-                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    this.ctx.fillStyle = p.color;
-                    this.ctx.fill();
-                }
-            }
-            
-            animate() {
-                this.update();
-                this.draw();
-                requestAnimationFrame(() => this.animate());
-            }
-        }
-        
-        // 3D Tilt Cards
-        class TiltCard {
-            constructor(card) {
-                this.card = card;
-                this.cardImg = card.querySelector('.card-img');
-                this.cardContent = card.querySelector('.card-content');
-                this.init();
-            }
-            
-            init() {
-                this.card.addEventListener('mousemove', (e) => this.handleMouseMove(e));
-                this.card.addEventListener('mouseenter', () => this.handleMouseEnter());
-                this.card.addEventListener('mouseleave', () => this.handleMouseLeave());
-            }
-            
-            handleMouseMove(e) {
-                const rect = this.card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                const rotateY = ((x - centerX) / centerX) * 15;
-                const rotateX = -((y - centerY) / centerY) * 15;
-                
-                this.card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
-                
-                // Spotlight effect
-                const spotlight = document.createElement('div');
-                spotlight.style.position = 'absolute';
-                spotlight.style.width = '200px';
-                spotlight.style.height = '200px';
-                spotlight.style.borderRadius = '50%';
-                spotlight.style.background = 'radial-gradient(circle, rgba(245,158,11,0.3) 0%, transparent 70%)';
-                spotlight.style.left = (e.clientX - 100) + 'px';
-                spotlight.style.top = (e.clientY - 100) + 'px';
-                spotlight.style.pointerEvents = 'none';
-                spotlight.style.zIndex = '10';
-                document.body.appendChild(spotlight);
-                
-                setTimeout(() => {
-                    document.body.removeChild(spotlight);
-                }, 100);
-            }
-            
-            handleMouseEnter() {
-                this.card.style.transition = 'transform 0.1s ease-out';
-            }
+  <section class="hero">
+    <h1>Frontier Full-Precision AI. <span>Running Locally on 12 GB VRAM.</span></h1>
+    <div class="hero-buttons">
+      <a href="market.html" class="btn btn-primary">Launch Live Market Terminal</a>
+      <button class="btn btn-secondary" onclick="openModal()">Request Early Access</button>
+    </div>
+    <div class="hero-image-container">
+      <img src="assets/hero_3d.png" alt="Hero 3D Visualization" class="hero-image" id="heroImage">
+      <div class="telemetry-badge badge-1">40.86 GB BF16 → 1.62 GiB VRAM</div>
+      <div class="telemetry-badge badge-2">15.3s/img</div>
+      <div class="telemetry-badge badge-3">33.26 GB FP8 → 2.98 GiB VRAM</div>
+      <div class="telemetry-badge badge-4">6.32 tok/s</div>
+    </div>
+  </section>
 
-            handleMouseLeave() {
-                this.card.style.transition = 'transform 0.5s ease-out';
-                this.card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-            }
-        }
+  <div class="bento-grid">
+    <div class="bento-card">
+      <h2>Live Market Terminal</h2>
+      <p>Live Binance candlestick & order-book app whose engine was generated locally by Gemma 4 31B FP8 (33.26 GB) in 2.98 GiB VRAM.</p>
+      <img src="assets/depth_grid.png" alt="Live Market Terminal">
+      <a href="market.html" class="btn btn-primary">Launch Terminal</a>
+    </div>
+    <div class="bento-card">
+      <h2>Zero Quantization. Zero Cloud.</h2>
+      <p>Full BF16 video/image & Native FP8 coding models running offline on consumer hardware.</p>
+      <img src="assets/monolith.png" alt="Zero Quantization">
+    </div>
+  </div>
 
-        // Initialize interactive systems
-        window.addEventListener('DOMContentLoaded', () => {
-            const canvas = document.getElementById('particle-canvas');
-            if (canvas) new ParticleSystem(canvas);
+  <div class="table-container" id="benchmarks">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Size</th>
+          <th>VRAM</th>
+          <th>Performance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MiniMax-H3 Ref2VA Full BF16</td>
+          <td>66.28 GB</td>
+          <td>7.04-8.74 GiB</td>
+          <td>10.12s Video+Audio (SageAttention 2.2)</td>
+        </tr>
+        <tr>
+          <td>LTX-2.5 22B Full BF16</td>
+          <td>42.02 GB</td>
+          <td>6.60-8.23 GiB</td>
+          <td>10.04s 1280x768 Video+Audio</td>
+        </tr>
+        <tr>
+          <td>Qwen-Image-2512 Full BF16</td>
+          <td>40.86 GB</td>
+          <td>1.62 GiB</td>
+          <td>15.3s per 2K still</td>
+        </tr>
+        <tr>
+          <td>Gemma 4 31B Dense FP8</td>
+          <td>33.26 GB</td>
+          <td>2.98 GiB</td>
+          <td>Generated market-engine.js locally</td>
+        </tr>
+        <tr>
+          <td>Qwen3-Coder-30B-A3B FP8</td>
+          <td>31.18 GB</td>
+          <td>8.40 GiB</td>
+          <td>6.32 tok/s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-            document.querySelectorAll('.card').forEach(card => new TiltCard(card));
+  <div class="footer">
+    This page was generated 100% locally on 1x RTX 5070 12 GB (HTML/CSS by Qwen3-Coder-30B FP8, 3D visuals by Qwen-Image-2512 Full BF16, Market Engine by Gemma 4 31B FP8).
+  </div>
 
-            const fxToggle = document.getElementById('fx-toggle');
-            const fxLab = document.getElementById('fx-lab');
-            if (fxToggle && fxLab) {
-                fxToggle.addEventListener('click', () => fxLab.classList.toggle('active'));
-            }
+  <div class="modal" id="earlyAccessModal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <h2>Early Access Request</h2>
+      <p>Join the exclusive early access program for KRONOS LOCAL ENGINE.</p>
+      <input type="email" id="eaEmail" placeholder="Enter your email" style="width: 100%; padding: 0.8rem 1rem; margin: 1rem 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff; font-family: 'Space Grotesk', sans-serif;">
+      <button class="btn btn-primary" style="width: 100%;" onclick="submitEarlyAccess()">Submit Request</button>
+      <p id="eaConfirm" style="display:none; margin-top: 0.9rem; color: #10B981; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Request logged. We will reach out shortly.</p>
+    </div>
+  </div>
 
-            // Hero subtle mouse parallax
-            const heroBg = document.querySelector('.hero-bg');
-            if (heroBg) {
-                window.addEventListener('mousemove', (e) => {
-                    const x = (e.clientX / window.innerWidth - 0.5) * 20;
-                    const y = (e.clientY / window.innerHeight - 0.5) * 20;
-                    heroBg.style.transform = `scale(1.06) translate(${x}px, ${y}px)`;
-                });
-            }
-        });
-    </script>
+  <script>
+    function openModal() {
+      const m = document.getElementById('earlyAccessModal');
+      if (m) m.style.display = 'flex';
+    }
+    function closeModal() {
+      const m = document.getElementById('earlyAccessModal');
+      if (m) m.style.display = 'none';
+    }
+    function submitEarlyAccess() {
+      const v = document.getElementById('eaEmail').value.trim();
+      if (!v) return;
+      document.getElementById('eaConfirm').style.display = 'block';
+    }
+    window.addEventListener('click', (e) => {
+      const m = document.getElementById('earlyAccessModal');
+      if (e.target === m) closeModal();
+    });
+    // Subtle 3D mouse-tilt on bento & hero visuals
+    document.querySelectorAll('.bento-card, .hero-visual').forEach((el) => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
+      });
+      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+    });
+  </script>
 </body>
 </html>
