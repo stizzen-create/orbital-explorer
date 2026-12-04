@@ -1,886 +1,750 @@
-﻿```html
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orbital Space Station & Solar System Explorer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseFlow - Personal Finance Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #fafafa;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --text-secondary: #3f3f46;
+      --accent: #10b981;
+      --accent-light: #d1fae5;
+      --danger: #ef4444;
+      --success: #10b981;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      --transition: all 0.2s ease;
+    }
 
-        body {
-            background: #000;
-            color: #0ff;
-            overflow: hidden;
-            height: 100vh;
-            position: relative;
-        }
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --bg-secondary: #18181b;
+      --border: #27272a;
+      --text: #f3f4f6;
+      --text-secondary: #a1a1aa;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
 
-        #canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
 
-        .ui-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: var(--transition);
+      min-height: 100vh;
+    }
 
-        .control-panel {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            background: rgba(0, 20, 30, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            width: 350px;
-            pointer-events: all;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-        }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
 
-        .control-group {
-            margin-bottom: 15px;
-        }
+    /* Header Styles */
+    header {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
 
-        .control-group h3 {
-            margin-bottom: 10px;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #0ff;
-        }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-        .slider-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .logo {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
 
-        .slider-container input {
-            flex: 1;
-            height: 6px;
-            background: rgba(0, 100, 150, 0.5);
-            border-radius: 3px;
-            outline: none;
-            -webkit-appearance: none;
-        }
+    .controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
 
-        .slider-container input::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #0ff;
-            cursor: pointer;
-            box-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
-        }
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
 
-        .value-display {
-            width: 40px;
-            text-align: center;
-            font-size: 14px;
-        }
+    .btn:hover {
+      background: var(--border);
+    }
 
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
 
-        .btn {
-            flex: 1;
-            min-width: 100px;
-            padding: 10px 15px;
-            background: rgba(0, 30, 50, 0.7);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            color: #0ff;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            pointer-events: all;
-        }
+    .btn-primary:hover {
+      background: #059669;
+    }
 
-        .btn:hover {
-            background: rgba(0, 100, 150, 0.7);
-            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
-        }
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      color: var(--text);
+    }
 
-        .btn.active {
-            background: rgba(0, 200, 255, 0.3);
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
-        }
+    .theme-toggle:hover {
+      background: var(--border);
+    }
 
-        .telemetry-hud {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(0, 20, 30, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            width: 300px;
-            pointer-events: all;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-            opacity: 0;
-            transform: translateY(-20px);
-            transition: all 0.5s ease;
-        }
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
 
-        .telemetry-hud.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .kpi-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+    }
 
-        .telemetry-hud h2 {
-            margin-bottom: 15px;
-            font-size: 18px;
-            color: #0ff;
-            text-align: center;
-        }
+    .kpi-title {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
 
-        .telemetry-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
-        }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 0.5rem;
+    }
 
-        .telemetry-label {
-            color: #0af;
-        }
+    .kpi-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
 
-        .telemetry-value {
-            color: #0ff;
-            font-weight: bold;
-        }
+    .delta-up {
+      color: var(--success);
+    }
 
-        .probe-trajectory {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 3;
-        }
+    .delta-down {
+      color: var(--danger);
+    }
 
-        .probe-trajectory-line {
-            stroke: rgba(255, 0, 255, 0.7);
-            stroke-width: 2;
-            fill: none;
-            stroke-dasharray: 10, 10;
-            animation: pulse 2s infinite;
-        }
+    /* Charts */
+    .charts-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 0.5; }
-            50% { opacity: 1; }
-        }
+    @media (max-width: 768px) {
+      .charts-container {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .title {
-            position: absolute;
-            top: 20px;
-            left: 0;
-            width: 100%;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            color: #0ff;
-            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
-            z-index: 2;
-        }
+    .chart-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+    }
 
-        .instructions {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0, 20, 30, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            border-radius: 15px;
-            padding: 15px;
-            font-size: 12px;
-            max-width: 250px;
-            pointer-events: all;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
-        }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
 
-        .instructions h3 {
-            margin-bottom: 8px;
-            color: #0ff;
-        }
+    .chart-title {
+      font-weight: 600;
+    }
 
-        .instructions ul {
-            padding-left: 20px;
-        }
+    .chart-container {
+      height: 250px;
+      position: relative;
+    }
 
-        .instructions li {
-            margin-bottom: 5px;
-        }
+    /* Transactions */
+    .transactions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
 
-        .planet-info {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 20, 30, 0.9);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            width: 300px;
-            text-align: center;
-            pointer-events: all;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
+    .search-container {
+      position: relative;
+      width: 300px;
+    }
 
-        .planet-info.active {
-            opacity: 1;
-        }
+    .search-input {
+      width: 100%;
+      padding: 0.5rem 1rem 0.5rem 2.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-size: 0.875rem;
+    }
 
-        .planet-name {
-            font-size: 24px;
-            color: #0ff;
-            margin-bottom: 10px;
-        }
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+    }
 
-        .planet-description {
-            font-size: 14px;
-            color: #0af;
-            margin-bottom: 15px;
-        }
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
 
-        .planet-image {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 15px;
-            border-radius: 50%;
-            background: #000;
-            border: 2px solid #0ff;
-        }
-    </style>
+    .filter-pill {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      background: var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .transactions-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+
+    .transactions-table th {
+      text-align: left;
+      padding: 1rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .transactions-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .transactions-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .transactions-table tr:hover {
+      background: var(--border);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 0.25rem;
+    }
+
+    .delete-btn:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .type-income {
+      color: var(--success);
+    }
+
+    .type-expense {
+      color: var(--danger);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: var(--bg);
+      border-radius: 0.75rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      transform: translateY(20px);
+      transition: var(--transition);
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .search-container {
+        width: 100%;
+      }
+      
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  </style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    
-    <div class="title">Orbital Space Station & Solar System Explorer</div>
-    
-    <div class="ui-overlay">
-        <div class="control-panel">
-            <div class="control-group">
-                <h3>Time Control</h3>
-                <div class="slider-container">
-                    <input type="range" id="timeWarp" min="-10" max="10" value="1">
-                    <span class="value-display" id="timeWarpValue">1x</span>
-                </div>
-            </div>
-            
-            <div class="control-group">
-                <h3>Controls</h3>
-                <div class="btn-group">
-                    <button class="btn" id="pauseBtn">Pause</button>
-                    <button class="btn" id="trailsBtn">Trails: ON</button>
-                    <button class="btn" id="audioBtn">Audio: OFF</button>
-                </div>
-            </div>
-            
-            <div class="control-group">
-                <h3>Navigation</h3>
-                <div class="btn-group">
-                    <button class="btn" id="zoomIn">Zoom In</button>
-                    <button class="btn" id="zoomOut">Zoom Out</button>
-                    <button class="btn" id="launchBtn">Launch Probe</button>
-                </div>
-            </div>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <div class="logo">PulseFlow</div>
+        <div class="controls">
+          <select id="monthSelector" class="btn">
+            <option>June 2023</option>
+            <option>May 2023</option>
+            <option>April 2023</option>
+            <option>March 2023</option>
+            <option>February 2023</option>
+            <option>January 2023</option>
+          </select>
+          <button class="theme-toggle" id="themeToggle">🌙</button>
+          <button class="btn btn-primary" id="addTransactionBtn">+ Add Transaction</button>
+          <button class="btn" id="exportBtn">Export CSV</button>
         </div>
-        
-        <div class="telemetry-hud" id="telemetryHud">
-            <h2>Planet Telemetry</h2>
-            <div class="telemetry-item">
-                <span class="telemetry-label">Orbital Velocity:</span>
-                <span class="telemetry-value" id="velocityValue">0 km/s</span>
-            </div>
-            <div class="telemetry-item">
-                <span class="telemetry-label">Distance from Sun:</span>
-                <span class="telemetry-value" id="distanceValue">0 AU</span>
-            </div>
-            <div class="telemetry-item">
-                <span class="telemetry-label">Surface Gravity:</span>
-                <span class="telemetry-value" id="gravityValue">0g</span>
-            </div>
-            <div class="telemetry-item">
-                <span class="telemetry-label">Temperature:</span>
-                <span class="telemetry-value" id="tempValue">0Â°C</span>
-            </div>
-            <div class="telemetry-item">
-                <span class="telemetry-label">Composition:</span>
-                <span class="telemetry-value" id="compositionValue">Unknown</span>
-            </div>
-        </div>
-        
-        <div class="instructions">
-            <h3>Controls</h3>
-            <ul>
-                <li>Click planets to focus camera</li>
-                <li>Drag to rotate view</li>
-                <li>Scroll to zoom</li>
-                <li>Adjust time speed</li>
-                <li>Launch probes to planets</li>
-            </ul>
-        </div>
-        
-        <div class="planet-info" id="planetInfo">
-            <div class="planet-image" id="planetImage"></div>
-            <div class="planet-name" id="planetName">Planet</div>
-            <div class="planet-description" id="planetDescription">Planet description</div>
-        </div>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Net Balance</div>
+        <div class="kpi-value">€2,450.75</div>
+        <div class="kpi-delta delta-up">+€120.50 <span>from last month</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Monthly Income</div>
+        <div class="kpi-value">€3,200.00</div>
+        <div class="kpi-delta delta-up">+€150.00 <span>from last month</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Monthly Expenses</div>
+        <div class="kpi-value">€850.25</div>
+        <div class="kpi-delta delta-down">-€45.75 <span>from last month</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Savings Rate</div>
+        <div class="kpi-value">73.4%</div>
+        <div class="kpi-delta delta-up">+2.1% <span>from last month</span></div>
+      </div>
     </div>
 
-    <svg class="probe-trajectory" id="probeTrajectory"></svg>
+    <div class="charts-container">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Cashflow Overview</div>
+        </div>
+        <div class="chart-container">
+          <svg width="100%" height="100%" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="cashflowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polyline 
+              fill="url(#cashflowGradient)" 
+              stroke="#10b981" 
+              stroke-width="2" 
+              points="0,150 50,120 100,100 150,110 200,90 250,80 300,70 350,60 400,50"
+            />
+            <line x1="0" y1="150" x2="400" y2="150" stroke="#e4e4e7" stroke-dasharray="2,2"/>
+            <circle cx="100" cy="100" r="4" fill="#10b981" class="tooltip-trigger" data-value="€1,200.00"/>
+            <circle cx="200" cy="90" r="4" fill="#10b981" class="tooltip-trigger" data-value="€1,100.00"/>
+            <circle cx="300" cy="70" r="4" fill="#10b981" class="tooltip-trigger" data-value="€950.00"/>
+          </svg>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Category Spending</div>
+        </div>
+        <div class="chart-container">
+          <svg width="100%" height="100%" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e4e4e7" stroke-width="20"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#10b981" stroke-width="20" stroke-dasharray="100,100" stroke-dashoffset="20"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#3b82f6" stroke-width="20" stroke-dasharray="60,100" stroke-dashoffset="120"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="40,100" stroke-dashoffset="180"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#ef4444" stroke-width="20" stroke-dasharray="30,100" stroke-dashoffset="220"/>
+          </svg>
+        </div>
+      </div>
+    </div>
 
-    <script>
-        // Canvas setup
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const timeWarpSlider = document.getElementById('timeWarp');
-        const timeWarpValue = document.getElementById('timeWarpValue');
-        const pauseBtn = document.getElementById('pauseBtn');
-        const trailsBtn = document.getElementById('trailsBtn');
-        const audioBtn = document.getElementById('audioBtn');
-        const zoomInBtn = document.getElementById('zoomIn');
-        const zoomOutBtn = document.getElementById('zoomOut');
-        const launchBtn = document.getElementById('launchBtn');
-        const telemetryHud = document.getElementById('telemetryHud');
-        const velocityValue = document.getElementById('velocityValue');
-        const distanceValue = document.getElementById('distanceValue');
-        const gravityValue = document.getElementById('gravityValue');
-        const tempValue = document.getElementById('tempValue');
-        const compositionValue = document.getElementById('compositionValue');
-        const planetInfo = document.getElementById('planetInfo');
-        const planetName = document.getElementById('planetName');
-        const planetDescription = document.getElementById('planetDescription');
-        const planetImage = document.getElementById('planetImage');
-        const probeTrajectory = document.getElementById('probeTrajectory');
+    <div class="transactions-header">
+      <h2>Recent Transactions</h2>
+      <div class="filters">
+        <div class="filter-pill active">All</div>
+        <div class="filter-pill">Income</div>
+        <div class="filter-pill">Expense</div>
+      </div>
+    </div>
 
-        // Set canvas to full window size
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" placeholder="Search transactions...">
+    </div>
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+    <table class="transactions-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="transactionsTableBody">
+        <!-- Transactions will be populated here -->
+      </tbody>
+    </table>
+  </div>
 
-        // State management
-        let timeSpeed = 1;
-        let isPaused = false;
-        let showTrails = true;
-        let isAudioEnabled = false;
-        let cameraFocus = null;
-        let cameraZoom = 1;
-        let cameraX = 0;
-        let cameraY = 0;
-        let mouseDown = false;
-let mouseX = 0;
-        let mouseY = 0;
-        let lastMouseX = 0;
-        let lastMouseY = 0;
-        let rotationX = 0;
-        let rotationY = 0;
-        let trails = [];
-        let probes = [];
-        let audioContext;
-        let droneOscillator;
-        let droneGain;
+  <!-- Add Transaction Modal -->
+  <div class="modal" id="transactionModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Transaction</h3>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="description">Description</label>
+          <input type="text" id="description" class="form-control" placeholder="Enter description">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amount">Amount (€)</label>
+            <input type="number" id="amount" class="form-control" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" class="form-control">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" class="form-control">
+            <option value="salary">Salary</option>
+            <option value="rent">Rent</option>
+            <option value="groceries">Groceries</option>
+            <option value="transport">Transport</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="utilities">Utilities</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">Save Transaction</button>
+      </div>
+    </div>
+  </div>
 
-        // Planet data with realistic properties
-        const planets = [
-            {
-                name: "Mercury",
-                radius: 5,
-                distance: 80,
-                color: "#8C7853",
-                speed: 4.15,
-                gravity: 0.37,
-                temperature: 167,
-                composition: "Rocky, Iron",
-                description: "The smallest planet and closest to the Sun.",
-                image: "mercury"
-            },
-            {
-                name: "Venus",
-                radius: 8,
-                distance: 110,
-                color: "#FFC649",
-                speed: 1.62,
-                gravity: 0.88,
-                temperature: 464,
-                composition: "Rocky, Dense Atmosphere",
-                description: "The hottest planet with a thick atmosphere.",
-                image: "venus"
-            },
-            {
-                name: "Earth",
-                radius: 9,
-                distance: 150,
-                color: "#6B93D6",
-                speed: 1,
-                gravity: 1,
-                temperature: 15,
-                composition: "Rocky, Water-rich",
-                description: "Our home planet, the only known planet with life.",
-                image: "earth"
-            },
-            {
-                name: "Mars",
-                radius: 7,
-                distance: 190,
-                color: "#C1440E",
-                speed: 0.53,
-                gravity: 0.38,
-                temperature: -65,
-                composition: "Rocky, Thin Atmosphere",
-                description: "The Red Planet, known for its iron oxide surface.",
-                image: "mars"
-            },
-            {
-                name: "Jupiter",
-                radius: 25,
-                distance: 250,
-                color: "#D8CA9D",
-                speed: 0.084,
-                gravity: 2.36,
-                temperature: -110,
-                composition: "Gas Giant, Hydrogen/He",
-                description: "The largest planet with a Great Red Spot.",
-                image: "jupiter"
-            },
-            {
-                name: "Saturn",
-                radius: 22,
-                distance: 320,
-                color: "#FAD5A5",
-                speed: 0.034,
-                gravity: 1.07,
-                temperature: -140,
-                composition: "Gas Giant, Rings",
-                description: "Famous for its prominent ring system.",
-                image: "saturn"
-            },
-            {
-                name: "Uranus",
-                radius: 15,
-                distance: 380,
-                color: "#4FD0E7",
-                speed: 0.012,
-                gravity: 0.89,
-                temperature: -195,
-                composition: "Ice Giant, Hydrogen/He",
-                description: "An ice giant that rotates on its side.",
-                image: "uranus"
-            },
-            {
-                name: "Neptune",
-                radius: 14,
-                distance: 440,
-                color: "#4B70DD",
-                speed: 0.006,
-                gravity: 1.14,
-                temperature: -200,
-                composition: "Ice Giant, Hydrogen/He",
-                description: "The windiest planet with supersonic winds.",
-                image: "neptune"
-            }
-        ];
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('span');
+    
+    themeToggle.addEventListener('click', () => {
+      document.body.setAttribute('data-theme', 
+        document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+      );
+      themeIcon.textContent = document.body.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    });
 
-        // Space station
-        const spaceStation = {
-            radius: 3,
-            distance: 160,
-            speed: 1.1,
-            color: "#FFFFFF"
+    // Modal Functionality
+    const modal = document.getElementById('transactionModal');
+    const addBtn = document.getElementById('addTransactionBtn');
+    const closeBtn = document.querySelector('.close-btn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const saveBtn = document.getElementById('saveBtn');
+
+    addBtn.addEventListener('click', () => {
+      modal.classList.add('active');
+      document.getElementById('date').valueAsDate = new Date();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const description = document.getElementById('description').value;
+      const amount = document.getElementById('amount').value;
+      const type = document.getElementById('type').value;
+      const category = document.getElementById('category').value;
+      const date = document.getElementById('date').value;
+
+      if (description && amount && date) {
+        const transaction = {
+          id: Date.now(),
+          description,
+          amount: parseFloat(amount),
+          type,
+          category,
+          date
         };
 
-        // Initialize audio
-        function initAudio() {
-            try {
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                droneOscillator = audioContext.createOscillator();
-                droneGain = audioContext.createGain();
-                droneOscillator.connect(droneGain);
-                droneGain.connect(audioContext.destination);
-                droneOscillator.type = 'sine';
-                droneOscillator.frequency.setValueAtTime(100, audioContext.currentTime);
-                droneGain.gain.setValueAtTime(0.1, audioContext.currentTime);
-                droneOscillator.start();
-                isAudioEnabled = true;
-            } catch (e) {
-                console.log("Audio not supported");
-            }
-        }
+        // Save to localStorage
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        transactions.push(transaction);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
 
-        // Toggle audio
-        audioBtn.addEventListener('click', () => {
-            if (!isAudioEnabled) {
-                initAudio();
-                audioBtn.textContent = "ðŸ”Š";
-            } else {
-                if (droneOscillator) {
-                    droneOscillator.stop();
-                }
-                isAudioEnabled = false;
-                audioBtn.textContent = "ðŸ”‡";
-            }
-        });
+        // Update UI
+        renderTransactions();
+        modal.classList.remove('active');
+        document.getElementById('description').value = '';
+        document.getElementById('amount').value = '';
+      }
+    });
 
-        // Time warp control
-        timeWarpSlider.addEventListener('input', () => {
-            timeSpeed = parseFloat(timeWarpSlider.value);
-            timeWarpValue.textContent = timeSpeed.toFixed(1) + "x";
-        });
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
 
-        // Pause button
-        pauseBtn.addEventListener('click', () => {
-            isPaused = !isPaused;
-            pauseBtn.textContent = isPaused ? "â–¶ï¸" : "â¸ï¸";
-        });
+    // Transactions Table
+    const transactionsTableBody = document.getElementById('transactionsTableBody');
+    const searchInput = document.querySelector('.search-input');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const kpiValues = document.querySelectorAll('.kpi-value');
+    let activeFilter = 'all';
 
-        // Trails toggle
-        trailsBtn.addEventListener('click', () => {
-            showTrails = !showTrails;
-            trailsBtn.textContent = showTrails ? " Trails: ON" : " Trails: OFF";
-        });
+    const SEED_TRANSACTIONS = [
+      { id: 1, description: 'Monthly Product Engineering Salary', amount: 4250.00, type: 'income', category: 'salary', date: '2026-12-01' },
+      { id: 2, description: 'Apartment Rent — Milan Center', amount: 1180.00, type: 'expense', category: 'rent', date: '2026-12-02' },
+      { id: 3, description: 'Esselunga Weekly Groceries', amount: 142.60, type: 'expense', category: 'groceries', date: '2026-12-03' },
+      { id: 4, description: 'Client Consulting Retainer', amount: 850.00, type: 'income', category: 'other', date: '2026-12-03' },
+      { id: 5, description: 'ATM Metro & High-Speed Rail', amount: 68.50, type: 'expense', category: 'transport', date: '2026-12-04' },
+      { id: 6, description: 'Fiber Internet & Electricity', amount: 94.20, type: 'expense', category: 'utilities', date: '2026-12-04' },
+      { id: 7, description: 'Cinema & Dinner with Friends', amount: 76.00, type: 'expense', category: 'entertainment', date: '2026-12-04' }
+    ];
 
-        // Zoom buttons
-        zoomInBtn.addEventListener('click', () => {
-            cameraZoom *= 1.2;
-        });
+    if (!localStorage.getItem('transactions')) {
+      localStorage.setItem('transactions', JSON.stringify(SEED_TRANSACTIONS));
+    }
 
-        zoomOutBtn.addEventListener('click', () => {
-            cameraZoom /= 1.2;
-        });
+    function fmtEur(n) {
+      return '€' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-        // Launch probe
-        launchBtn.addEventListener('click', () => {
-            if (cameraFocus) {
-                probes.push({
-                    x: cameraFocus.x,
-                    y: cameraFocus.y,
-                    target: cameraFocus,
-                    speed: 2,
-                    radius: 2,
-                    color: "#FF0000",
-                    traveled: 0,
-                    distance: 0
-                });
-            }
-        });
+    function deleteTransaction(id) {
+      const txs = (JSON.parse(localStorage.getItem('transactions')) || []).filter(t => t.id !== id);
+      localStorage.setItem('transactions', JSON.stringify(txs));
+      renderTransactions();
+    }
 
-        // Mouse event handlers
-        canvas.addEventListener('mousedown', (e) => {
-            mouseDown = true;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
+    function renderTransactions() {
+      const all = JSON.parse(localStorage.getItem('transactions')) || [];
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
-        canvas.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            
-            if (mouseDown) {
-                const deltaX = mouseX - lastMouseX;
-                const deltaY = mouseY - lastMouseY;
-                rotationY += deltaX * 0.01;
-                rotationX += deltaY * 0.01;
-                lastMouseX = mouseX;
-                lastMouseY = mouseY;
-            }
-        });
+      const income = all.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const expenses = all.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const balance = income - expenses;
+      const savingsRate = income > 0 ? Math.max(0, ((income - expenses) / income) * 100) : 0;
 
-        canvas.addEventListener('mouseup', () => {
-            mouseDown = false;
-        });
+      if (kpiValues.length >= 4) {
+        kpiValues[0].textContent = fmtEur(balance);
+        kpiValues[1].textContent = fmtEur(income);
+        kpiValues[2].textContent = fmtEur(expenses);
+        kpiValues[3].textContent = savingsRate.toFixed(1) + '%';
+      }
 
-        canvas.addEventListener('mouseleave', () => {
-            mouseDown = false;
-        });
+      const filtered = all.filter(t => {
+        if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+        if (q && !t.description.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-        // Zoom with mouse wheel
-        canvas.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            const zoomIntensity = 0.1;
-            if (e.deltaY < 0) {
-                cameraZoom *= (1 + zoomIntensity);
-            } else {
-                cameraZoom /= (1 + zoomIntensity);
-            }
-        });
+      transactionsTableBody.innerHTML = filtered.map(t => `
+        <tr>
+          <td>${t.description}</td>
+          <td><span style="text-transform:capitalize;opacity:.85">${t.category}</span></td>
+          <td style="font-variant-numeric:tabular-nums;font-weight:600;color:${t.type === 'income' ? '#10b981' : '#ef4444'}">
+            ${t.type === 'income' ? '+' : '-'}${fmtEur(t.amount)}
+          </td>
+          <td style="font-variant-numeric:tabular-nums;opacity:.75">${t.date}</td>
+          <td><button class="btn" style="padding:4px 10px;font-size:12px" onclick="deleteTransaction(${t.id})">Delete</button></td>
+        </tr>
+      `).join('');
+    }
 
-        // Planet click handler
-        canvas.addEventListener('click', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            // Check if clicked on a planet
-            for (let i = planets.length - 1; i >= 0; i--) {
-                const planet = planets[i];
-                const screenX = (planet.x - cameraX) * cameraZoom + canvas.width / 2;
-                const screenY = (planet.y - cameraY) * cameraZoom + canvas.height / 2;
-                const distance = Math.sqrt((x - screenX) ** 2 + (y - screenY) ** 2);
-                
-                if (distance < planet.radius * cameraZoom) {
-                    cameraFocus = planet;
-                    updateTelemetry(planet);
-                    showPlanetInfo(planet);
-                    return;
-                }
-            }
-            
-            // If no planet clicked, unfocus
-            cameraFocus = null;
-            planetInfo.style.display = "none";
-        });
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeFilter = pill.textContent.trim().toLowerCase();
+        renderTransactions();
+      });
+    });
 
-        // Update telemetry HUD
-        function updateTelemetry(planet) {
-            distanceValue.textContent = planet.distance.toFixed(0) + " AU";
-            gravityValue.textContent = planet.gravity.toFixed(2) + "g";
-            tempValue.textContent = planet.temperature + "Â°C";
-            compositionValue.textContent = planet.composition;
-        }
+    if (searchInput) searchInput.addEventListener('input', renderTransactions);
 
-        // Show planet info
-        function showPlanetInfo(planet) {
-            planetName.textContent = planet.name;
-            planetDescription.textContent = planet.description;
-            planetImage.textContent = planet.image;
-            planetInfo.style.display = "block";
-        }
+    const exportBtn = document.getElementById('exportCsvBtn') || document.querySelector('[id*="export"], [class*="export"]');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const rows = JSON.parse(localStorage.getItem('transactions')) || [];
+        const csv = ['Description,Category,Type,Amount,Date', ...rows.map(r => `"${r.description}",${r.category},${r.type},${r.amount},${r.date}`)].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'pulseflow-transactions.csv';
+        a.click();
+      });
+    }
 
-        // Draw a planet with rings if applicable
-        function drawPlanet(planet, x, y) {
-            ctx.save();
-            ctx.translate(x, y);
-            
-            // Draw rings for Saturn
-            if (planet.name === "Saturn") {
-                ctx.beginPath();
-                ctx.ellipse(0, 0, planet.radius * 2.5, planet.radius * 0.5, 0, 0, Math.PI * 2);
-                ctx.strokeStyle = "#FAD5A5";
-                ctx.lineWidth = 3;
-                ctx.stroke();
-                
-                ctx.beginPath();
-                ctx.ellipse(0, 0, planet.radius * 2, planet.radius * 0.3, 0, 0, Math.PI * 2);
-                ctx.strokeStyle = "#D8CA9D";
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-            
-            // Draw planet
-            ctx.beginPath();
-            ctx.arc(0, 0, planet.radius, 0, Math.PI * 2);
-            ctx.fillStyle = planet.color;
-            ctx.fill();
-            
-            // Add glow effect
-            const gradient = ctx.createRadialGradient(0, 0, planet.radius, 0, 0, planet.radius * 1.5);
-            gradient.addColorStop(0, planet.color + "80");
-            gradient.addColorStop(1, planet.color + "00");
-            ctx.beginPath();
-            ctx.arc(0, 0, planet.radius * 1.5, 0, Math.PI * 2);
-            ctx.fillStyle = gradient;
-            ctx.fill();
-            
-            ctx.restore();
-        }
-
-        // Draw space station
-        function drawSpaceStation() {
-            const x = Math.cos(spaceStation.speed * Date.now() * 0.0001) * spaceStation.distance;
-            const y = Math.sin(spaceStation.speed * Date.now() * 0.0001) * spaceStation.distance;
-            
-            ctx.save();
-            ctx.translate(x, y);
-            
-            // Draw station body
-            ctx.beginPath();
-            ctx.arc(0, 0, spaceStation.radius, 0, Math.PI * 2);
-            ctx.fillStyle = spaceStation.color;
-            ctx.fill();
-            
-            // Add glow
-            const gradient = ctx.createRadialGradient(0, 0, spaceStation.radius, 0, 0, spaceStation.radius * 2);
-            gradient.addColorStop(0, "#FFFFFF80");
-            gradient.addColorStop(1, "#FFFFFF00");
-            ctx.beginPath();
-            ctx.arc(0, 0, spaceStation.radius * 2, 0, Math.PI * 2);
-            ctx.fillStyle = gradient;
-            ctx.fill();
-            
-            ctx.restore();
-            
-            return { x, y };
-        }
-
-        // Draw probe trajectory
-        function drawProbeTrajectory(probe) {
-            if (probe.traveled > 0) {
-                const startX = probe.x;
-                const startY = probe.y;
-                const endX = probe.target.x;
-                const endY = probe.target.y;
-                
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.lineTo(endX, endY);
-                ctx.strokeStyle = "#FF0000";
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            }
-        }
-
-        // Draw trails
-        function drawTrails() {
-            if (!showTrails) return;
-            
-            Object.values(trails).forEach((trail, index, arr) => {
-                if (trail.length < 2) return;
-                
-                ctx.beginPath();
-                ctx.moveTo(trail[0].x, trail[0].y);
-                
-                for (let i = 1; i < trail.length; i++) {
-                    ctx.lineTo(trail[i].x, trail[i].y);
-                }
-                
-                ctx.strokeStyle = `rgba(255, 255, 255, ${0.2 * (index / Math.max(1, arr.length))})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            });
-        }
-
-        // Animation loop
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // Draw stars background
-            ctx.fillStyle = "#FFFFFF";
-            for (let i = 0; i < 200; i++) {
-                const x = (i * 13) % canvas.width;
-                const y = (i * 7) % canvas.height;
-                const size = Math.random() * 1.5;
-                ctx.fillRect(x, y, size, size);
-            }
-            
-            // Draw orbits
-            planets.forEach(planet => {
-                ctx.beginPath();
-                ctx.arc(0, 0, planet.distance * cameraZoom, 0, Math.PI * 2);
-                ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            });
-            
-            // Draw planets and update positions
-            const now = Date.now();
-            planets.forEach(planet => {
-                planet.x = Math.cos(planet.speed * now * 0.0001) * planet.distance;
-                planet.y = Math.sin(planet.speed * now * 0.0001) * planet.distance;
-                
-                const screenX = (planet.x - cameraX) * cameraZoom + canvas.width / 2;
-                const screenY = (planet.y - cameraY) * cameraZoom + canvas.height / 2;
-                
-                // Add to trails
-                if (showTrails) {
-                    if (!trails[planet.name]) {
-                        trails[planet.name] = [];
-                    }
-                    trails[planet.name].push({ x: screenX, y: screenY });
-                    if (trails[planet.name].length > 100) {
-                        trails[planet.name].shift();
-                    }
-                }
-                
-                // Draw planet
-                drawPlanet(planet, screenX, screenY);
-            });
-            
-            // Draw space station
-            const stationPos = drawSpaceStation();
-            
-            // Draw probes
-            probes.forEach((probe, index) => {
-                // Move probe towards target
-                const dx = probe.target.x - probe.x;
-                const dy = probe.target.y - probe.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                
-                if (distance > 1) {
-                    probe.x += (dx / distance) * probe.speed;
-                    probe.y += (dy / distance) * probe.speed;
-                    probe.traveled += probe.speed;
-                } else {
-                    // Probe reached target
-                    probes.splice(index, 1);
-                }
-                
-                // Draw probe
-                const screenX = (probe.x - cameraX) * cameraZoom + canvas.width / 2;
-                const screenY = (probe.y - cameraY) * cameraZoom + canvas.height / 2;
-                
-                ctx.beginPath();
-                ctx.arc(screenX, screenY, probe.radius, 0, Math.PI * 2);
-                ctx.fillStyle = probe.color;
-                ctx.fill();
-                
-                // Draw trajectory
-                drawProbeTrajectory(probe);
-            });
-            
-            // Draw trails
-            drawTrails();
-            
-            // Draw camera focus indicator
-            if (cameraFocus) {
-                const screenX = (cameraFocus.x - cameraX) * cameraZoom + canvas.width / 2;
-                const screenY = (cameraFocus.y - cameraY) * cameraZoom + canvas.height / 2;
-                ctx.beginPath();
-                ctx.arc(screenX, screenY, (cameraFocus.radius + 8) * cameraZoom, 0, Math.PI * 2);
-                ctx.strokeStyle = "#00ffff";
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
+    renderTransactions();
+  </script>
 </body>
 </html>
-
