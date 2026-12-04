@@ -1,430 +1,1025 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>KRONOS LOCAL ENGINE</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRONOS — Full-Precision Local AI on 12 GB VRAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #050608;
-      --card-bg: rgba(14,17,24,0.75);
-      --border: rgba(255,255,255,0.08);
-      --highlight: rgba(255,255,255,0.14);
-      --amber: #F59E0B;
-      --font-serif: 'Instrument Serif', serif;
-      --font-sans: 'Space Grotesk', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --surface: rgba(13, 16, 23, 0.78);
+      --surface-solid: #0d1017;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f5f8;
+      --muted: #94a0b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --radius: 18px;
+      --max-w: 1200px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      background-color: var(--bg);
-      color: #fff;
-      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
       overflow-x: hidden;
-      position: relative;
+      -webkit-font-smoothing: antialiased;
     }
 
-    canvas {
+    /* Ambient background mesh */
+    .bg-glow {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 45% at 75% 10%, rgba(245, 158, 11, 0.10), transparent 65%),
+        radial-gradient(50% 40% at 15% 60%, rgba(16, 185, 129, 0.06), transparent 65%),
+        linear-gradient(180deg, #050608 0%, #07090e 100%);
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 100%);
     }
 
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.5rem 3rem;
-      background: rgba(14,17,24,0.8);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(5, 6, 8, 0.72);
       border-bottom: 1px solid var(--border);
     }
-
-    .logo {
-      font-family: var(--font-serif);
-      font-size: 1.8rem;
-      font-style: italic;
-      color: var(--amber);
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
     }
-
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-size: 0.95rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 14px var(--amber);
+    }
     .nav-links {
       display: flex;
-      gap: 2rem;
-    }
-
-    .nav-links a {
-      color: #fff;
-      text-decoration: none;
-      font-family: var(--font-sans);
-      font-weight: 500;
-    }
-
-    .hero {
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6rem 2rem;
-      position: relative;
-      overflow: hidden;
+      gap: 28px;
     }
-
-    .hero h1 {
-      font-family: var(--font-serif);
-      font-size: 3.5rem;
-      font-style: italic;
-      color: #fff;
-      max-width: 800px;
-      margin-bottom: 2rem;
-      line-height: 1.2;
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
     }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
 
-    .hero h1 span {
-      color: var(--amber);
-    }
-
-    .hero-buttons {
-      display: flex;
-      gap: 1.5rem;
-      margin-top: 1.5rem;
-    }
-
-    .btn {
-      padding: 0.8rem 2rem;
-      border-radius: 8px;
-      font-family: var(--font-sans);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: none;
-      outline: none;
-    }
-
-    .btn-primary {
-      background: var(--amber);
-      color: #000;
-    }
-
-    .btn-secondary {
+    .menu-toggle {
+      display: none;
       background: transparent;
-      border: 1px solid var(--border);
-      color: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      font-size: 1.2rem;
     }
-
-    .hero-image-container {
-      position: relative;
-      margin-top: 3rem;
-      width: 600px;
-      height: 400px;
-    }
-
-    .hero-image {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      transform-style: preserve-3d;
-      transition: transform 0.3s ease;
-    }
-
-    .telemetry-badge {
-      position: absolute;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      animation: float 6s ease-in-out infinite;
-    }
-
-    .badge-1 { top: 10%; left: 10%; }
-    .badge-2 { top: 20%; right: 15%; }
-    .badge-3 { bottom: 15%; left: 20%; }
-    .badge-4 { bottom: 25%; right: 10%; }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2rem;
-      padding: 4rem 3rem;
-    }
-
-    .bento-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2rem;
-      backdrop-filter: blur(20px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.3s ease;
-      transform-style: preserve-3d;
-    }
-
-    .bento-card:hover {
-      transform: translateY(-10px);
-    }
-
-    .bento-card h2 {
-      font-family: var(--font-serif);
-      font-style: italic;
-      color: var(--amber);
-      margin-bottom: 1rem;
-    }
-
-    .bento-card p {
-      font-family: var(--font-sans);
-      margin-bottom: 1.5rem;
-      line-height: 1.6;
-    }
-
-    .bento-card img {
-      width: 100%;
-      border-radius: 12px;
-      margin-top: 1rem;
-    }
-
-    .table-container {
-      padding: 3rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      margin: 0 auto;
-      max-width: 900px;
-    }
-
-    th, td {
-      padding: 1rem;
-      text-align: left;
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 24px 24px;
+      background: rgba(9, 11, 16, 0.96);
       border-bottom: 1px solid var(--border);
     }
-
-    th {
-      color: var(--amber);
-      font-weight: 500;
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 6px 0;
     }
 
-    tr:hover {
-      background: rgba(255,255,255,0.03);
-    }
-
-    .footer {
-      text-align: center;
-      padding: 3rem;
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      color: #aaa;
-      border-top: 1px solid var(--border);
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(10px);
-      z-index: 1000;
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #050608;
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.26);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(245, 158, 11, 0.38);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-sm { padding: 9px 15px; font-size: 0.84rem; }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
       align-items: center;
     }
-
-    .modal-content {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2rem;
-      width: 90%;
-      max-width: 500px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      margin-bottom: 22px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.7rem, 5.4vw, 4.6rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.12rem);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .stat-num span { color: var(--amber); }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
-    .close-btn {
+    /* Visual Frame */
+    .hero-visual {
+      position: relative;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 30px 70px rgba(0,0,0,0.65);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+    .hero-visual img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .visual-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(5, 6, 8, 0.86);
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .visual-footer strong { color: var(--text); }
+    .tag-emerald {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1.08;
+    }
+    .section-desc {
+      color: var(--muted);
+      max-width: 520px;
+      font-size: 0.96rem;
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 18px 48px rgba(0,0,0,0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* VRAM Compression Bars */
+    .vram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .vram-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .vram-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .vram-name { font-weight: 600; font-size: 1rem; }
+    .vram-prec {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .bar-group { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .bar-fill-model { height: 100%; border-radius: 999px; background: rgba(148, 160, 184, 0.38); }
+    .bar-fill-vram { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--emerald), var(--amber)); }
+    .vram-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* Bento Showcase */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .bento-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .bento-card:hover {
+      border-color: rgba(245, 158, 11, 0.32);
+      transform: translateY(-2px);
+    }
+    .bento-media {
+      position: relative;
+      overflow: hidden;
+      background: #040507;
+      border-bottom: 1px solid var(--border);
+    }
+    .bento-media img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .bento-card:hover .bento-media img { transform: scale(1.03); }
+    .bento-body {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .bento-body h3 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.75rem;
+      line-height: 1.15;
+    }
+    .bento-body p { color: var(--muted); font-size: 0.94rem; }
+    .bento-meta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mono-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Hardware Scaling Interactive Switcher */
+    .gpu-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .gpu-tab {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gpu-tab.active, .gpu-tab:hover {
+      color: var(--text);
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .scaling-panel {
+      padding: 26px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .scale-metric {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+    }
+    .scale-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .scale-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 6px;
+      color: var(--text);
+    }
+    .scale-sub { font-size: 0.78rem; color: var(--emerald); margin-top: 4px; }
+
+    /* Responsive Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+    }
+    td.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* CTA Banner */
+    .cta-box {
+      padding: 44px 36px;
+      text-align: center;
+      background:
+        radial-gradient(60% 100% at 50% 0%, rgba(245, 158, 11, 0.14), transparent 70%),
+        var(--surface);
+    }
+    .cta-box h2 { margin-bottom: 14px; }
+    .cta-box p { color: var(--muted); max-width: 580px; margin: 0 auto 26px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 4, 6, 0.78);
+      backdrop-filter: blur(10px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.75);
+      position: relative;
+    }
+    .modal-close {
       position: absolute;
-      top: 1rem;
-      right: 1rem;
+      top: 16px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
       font-size: 1.5rem;
       cursor: pointer;
-      color: #fff;
     }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+    .modal-card h3 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 400;
+      margin-bottom: 8px;
     }
+    .modal-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .field:focus { outline: none; border-color: var(--amber); }
 
-    @media (max-width: 768px) {
-      .bento-grid {
-        grid-template-columns: 1fr;
-      }
-      .hero h1 {
-        font-size: 2.2rem;
-      }
-      .hero-image-container {
-        width: 90%;
-        height: 300px;
-      }
-      .hero-buttons {
-        flex-direction: column;
-        align-items: center;
-      }
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .scaling-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .nav-links, .nav-actions { display: none; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .hero { padding: 40px 0 44px; }
+      section { padding: 44px 0; }
+      .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .scaling-panel { grid-template-columns: 1fr; }
+      .cta-box { padding: 32px 20px; }
+      .container { padding: 0 18px; }
     }
   </style>
 </head>
 <body>
-  <canvas id="particles"></canvas>
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
 
-  <nav class="navbar">
-    <div class="logo">KRONOS</div>
-    <div class="nav-links">
-      <a href="#benchmarks">Benchmarks</a>
-      <a href="market.html">Live Market Terminal</a>
-      <button class="btn btn-secondary" onclick="openModal()">Early Access</button>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        KRONOS
+      </a>
+      <nav class="nav-links">
+        <a href="#vram">VRAM Telemetry</a>
+        <a href="#showcase">Local Stack</a>
+        <a href="#scaling">GPU Scaling</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="market.html">Live Terminal</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="market.html" class="btn btn-ghost btn-sm">Live Terminal →</a>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">Early Access</button>
+      </div>
+      <button class="menu-toggle" aria-label="Menu" onclick="toggleDrawer()">☰</button>
     </div>
-  </nav>
-
-  <section class="hero">
-    <h1>Frontier Full-Precision AI. <span>Running Locally on 12 GB VRAM.</span></h1>
-    <div class="hero-buttons">
-      <a href="market.html" class="btn btn-primary">Launch Live Market Terminal</a>
-      <button class="btn btn-secondary" onclick="openModal()">Request Early Access</button>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#vram" onclick="toggleDrawer()">VRAM Telemetry</a>
+      <a href="#showcase" onclick="toggleDrawer()">Local Stack</a>
+      <a href="#scaling" onclick="toggleDrawer()">GPU Scaling</a>
+      <a href="#benchmarks" onclick="toggleDrawer()">Benchmarks</a>
+      <a href="market.html">Live Market Terminal →</a>
+      <button class="btn btn-primary" onclick="toggleDrawer(); openModal();">Request Early Access</button>
     </div>
-    <div class="hero-image-container">
-      <img src="assets/hero_3d.png" alt="Hero 3D Visualization" class="hero-image" id="heroImage">
-      <div class="telemetry-badge badge-1">40.86 GB BF16 → 1.62 GiB VRAM</div>
-      <div class="telemetry-badge badge-2">15.3s/img</div>
-      <div class="telemetry-badge badge-3">33.26 GB FP8 → 2.98 GiB VRAM</div>
-      <div class="telemetry-badge badge-4">6.32 tok/s</div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            VERIFIED ON 1× RTX 5070 · 12 GB VRAM
+          </div>
+          <h1>Frontier <em>Full-Precision</em> AI.<br>Running Locally.</h1>
+          <p class="hero-sub">
+            Run 40–66 GB Full BF16 video &amp; image models and Native FP8 30B+ coding models on consumer GPUs — zero GGUF Q4 degradation, zero cloud subscriptions, zero OOM.
+          </p>
+          <div class="hero-ctas">
+            <a href="market.html" class="btn btn-primary">Launch Live Market Terminal →</a>
+            <button class="btn btn-ghost" onclick="openModal()">Request Early Access</button>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="stat-num">66.28<span>GB</span></div>
+              <div class="stat-lbl">Largest Full BF16 model run in 8.7 GiB VRAM</div>
+            </div>
+            <div>
+              <div class="stat-num">1.62<span>GiB</span></div>
+              <div class="stat-lbl">Peak VRAM for 40.86 GB Qwen-Image BF16</div>
+            </div>
+            <div>
+              <div class="stat-num">0<span>%</span></div>
+              <div class="stat-lbl">Cloud APIs or Q4/Q3 weight quantization</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="assets/hero_3d.png" alt="3D obsidian and amber sculpture generated locally by Qwen-Image-2512 Full BF16">
+          <div class="visual-footer">
+            <div>Rendered locally: <strong>Qwen-Image-2512 Full BF16 (40.86 GB)</strong></div>
+            <span class="tag-emerald">1.62 GiB VRAM · 15.3s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VRAM Compression Bars -->
+    <section id="vram">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Measured Telemetry</div>
+            <h2>Model Footprint vs. Peak VRAM</h2>
+          </div>
+          <p class="section-desc">
+            Every number below was measured directly on a single consumer RTX 5070 (12 GB VRAM) + 64 GB RAM running Windows 11 with zero WDDM spill.
+          </p>
+        </div>
+
+        <div class="vram-grid">
+          <article class="card vram-card">
+            <div class="vram-top">
+              <div class="vram-name">MiniMax-H3 Ref2VA</div>
+              <span class="vram-prec">FULL BF16</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar-row">
+                <div class="bar-meta"><span>Model Weights</span><span>66.28 GB</span></div>
+                <div class="bar-track"><div class="bar-fill-model" style="width:100%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Peak VRAM (RTX 5070)</span><span style="color:var(--emerald)">7.04 – 8.74 GiB</span></div>
+                <div class="bar-track"><div class="bar-fill-vram" style="width:13.2%"></div></div>
+              </div>
+            </div>
+            <p class="vram-note">10.12s 1344×768 Character Sheet + Motion Video + Stereo Audio with Blackwell SageAttention 2.2.</p>
+          </article>
+
+          <article class="card vram-card">
+            <div class="vram-top">
+              <div class="vram-name">LTX-2.5 22B Audio-Video</div>
+              <span class="vram-prec">FULL BF16</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar-row">
+                <div class="bar-meta"><span>Model Weights</span><span>42.02 GB</span></div>
+                <div class="bar-track"><div class="bar-fill-model" style="width:63.4%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Peak VRAM (RTX 5070)</span><span style="color:var(--emerald)">6.60 – 8.23 GiB</span></div>
+                <div class="bar-track"><div class="bar-fill-vram" style="width:12.4%"></div></div>
+              </div>
+            </div>
+            <p class="vram-note">10.04s 1280×768 24fps Video+Audio with seam-free Conv VAE decode (14.9s) and -14 LUFS audio.</p>
+          </article>
+
+          <article class="card vram-card">
+            <div class="vram-top">
+              <div class="vram-name">Qwen-Image-2512</div>
+              <span class="vram-prec">FULL BF16</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar-row">
+                <div class="bar-meta"><span>Model Weights</span><span>40.86 GB</span></div>
+                <div class="bar-track"><div class="bar-fill-model" style="width:61.6%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Peak VRAM (RTX 5070)</span><span style="color:var(--emerald)">1.62 GiB</span></div>
+                <div class="bar-track"><div class="bar-fill-vram" style="width:4%"></div></div>
+              </div>
+            </div>
+            <p class="vram-note">15.3s per 1024×1024 / 1344×768 still. Generated all 3D visual assets displayed on this website.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Stack Bento -->
+    <section id="showcase">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">100% Local Asset Pipeline</div>
+            <h2>Built &amp; Rendered Without Cloud APIs</h2>
+          </div>
+          <p class="section-desc">
+            Every visual asset on this page was rendered locally in Full BF16 by Qwen-Image-2512, and the live market data engine was authored locally by Gemma 4 31B FP8.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="card bento-card">
+            <div class="bento-media">
+              <img src="assets/depth_grid.png" alt="Topographic crystalline liquidity grid rendered locally by Qwen-Image-2512 Full BF16">
+            </div>
+            <div class="bento-body">
+              <div class="eyebrow">Live Financial Web App</div>
+              <h3>KRONOS Live Market Terminal</h3>
+              <p>
+                Real-time Binance REST candlesticks, EMA(9/21) overlays, live Order Book depth, and Position Risk/Reward calculator — powered by <code>market-engine.js</code> generated locally by Gemma 4 31B Dense FP8 (33.26 GB) in 2.98 GiB base VRAM.
+              </p>
+              <div class="bento-meta">
+                <span class="mono-chip">BTC · ETH · SOL · BNB</span>
+                <a href="market.html" class="btn btn-primary btn-sm">Open Terminal →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card bento-card">
+            <div class="bento-media">
+              <img src="assets/monolith.png" alt="Compute monolith rendered locally by Qwen-Image-2512 Full BF16">
+            </div>
+            <div class="bento-body">
+              <div class="eyebrow">Sovereign On-Premise Compute</div>
+              <h3>Zero Quantization. Zero Cloud Lock-in.</h3>
+              <p>
+                Built for creators, VFX studios, and sovereign European AI deployments that cannot afford Q4/Q3 hallucinations, plastic video artifacts, or sending sensitive data to third-party cloud APIs.
+              </p>
+              <div class="bento-meta">
+                <span class="mono-chip">Offline · GDPR / AI Act Ready</span>
+                <button class="btn btn-ghost btn-sm" onclick="openModal()">Partner / Pilot →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Hardware Scaling -->
+    <section id="scaling">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Hardware Scaling Projections</div>
+            <h2>One Runtime. From 8 GB Laptops to 64 GB Nodes.</h2>
+          </div>
+          <p class="section-desc">
+            Select a GPU tier to inspect expected throughput based on our measured RTX 5070 12 GB baselines.
+          </p>
+        </div>
+
+        <div class="gpu-tabs" role="tablist">
+          <button class="gpu-tab" data-gpu="8gb">RTX 4060 / 5060 (8 GB)</button>
+          <button class="gpu-tab active" data-gpu="12gb">RTX 5070 (12 GB · Measured)</button>
+          <button class="gpu-tab" data-gpu="32gb">RTX 5090 (32 GB)</button>
+          <button class="gpu-tab" data-gpu="64gb">L40S / PRO 6000 (48–64 GB)</button>
+        </div>
+
+        <div class="card scaling-panel" id="scalingPanel">
+          <div class="scale-metric">
+            <div class="scale-k">Qwen-Image 40.86 GB BF16</div>
+            <div class="scale-v" id="scImg">15.3s / img</div>
+            <div class="scale-sub" id="scImgSub">1.62 GiB Peak VRAM</div>
+          </div>
+          <div class="scale-metric">
+            <div class="scale-k">LTX-2.5 22B BF16 (10s)</div>
+            <div class="scale-v" id="scLtx">~3.9 min</div>
+            <div class="scale-sub" id="scLtxSub">8.23 GiB Peak VRAM</div>
+          </div>
+          <div class="scale-metric">
+            <div class="scale-k">MiniMax-H3 66 GB (5s Sage)</div>
+            <div class="scale-v" id="scH3">~5.2 min</div>
+            <div class="scale-sub" id="scH3Sub">7.04 GiB Peak VRAM</div>
+          </div>
+          <div class="scale-metric">
+            <div class="scale-k">Qwen3-Coder 30B FP8</div>
+            <div class="scale-v" id="scLlm">6.43 tok/s</div>
+            <div class="scale-sub" id="scLlmSub">8.40 GiB · Zero Q4 Loops</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Verified Table -->
+    <section id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Verified Runs</div>
+            <h2>RTX 5070 12 GB Benchmark Matrix</h2>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Precision</th>
+                <th>Disk Size</th>
+                <th>Peak VRAM</th>
+                <th>Measured Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>MiniMax-H3 Ref2VA</strong></td>
+                <td class="mono">Full BF16</td>
+                <td class="mono">66.28 GB</td>
+                <td class="mono" style="color:var(--emerald)">7.04 – 8.74 GiB</td>
+                <td>10.12s 1344×768 Video+Audio (SageAttention 2.2)</td>
+              </tr>
+              <tr>
+                <td><strong>LTX-2.5 22B Distilled</strong></td>
+                <td class="mono">Full BF16</td>
+                <td class="mono">42.02 GB</td>
+                <td class="mono" style="color:var(--emerald)">6.60 – 8.23 GiB</td>
+                <td>10.04s 1280×768 24fps Video+Audio (Conv VAE 14.9s)</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen-Image-2512</strong></td>
+                <td class="mono">Full BF16</td>
+                <td class="mono">40.86 GB</td>
+                <td class="mono" style="color:var(--emerald)">1.62 GiB</td>
+                <td>15.3s / image (rendered all 3D visuals on this site)</td>
+              </tr>
+              <tr>
+                <td><strong>Gemma 4 31B Dense</strong></td>
+                <td class="mono">Native FP8-128</td>
+                <td class="mono">33.26 GB</td>
+                <td class="mono" style="color:var(--emerald)">2.98 – 8.47 GiB</td>
+                <td>0.42 tok/s (generated <code>market-engine.js</code> locally)</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen3-Coder-30B-A3B</strong></td>
+                <td class="mono">Native FP8-128</td>
+                <td class="mono">31.18 GB</td>
+                <td class="mono" style="color:var(--emerald)">8.40 GiB</td>
+                <td>6.43 tok/s (zero GGUF Q4, zero syntax loops)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section>
+      <div class="container">
+        <div class="card cta-box">
+          <div class="eyebrow">Private Beta &amp; Pilots</div>
+          <h2>Bring Full-Precision AI to Consumer Hardware.</h2>
+          <p>
+            Join the early access list for the standalone 1-click Local Studio or inquire about B2B / sovereign on-premise deployments.
+          </p>
+          <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:12px;">
+            <button class="btn btn-primary" onclick="openModal()">Request Early Access</button>
+            <a href="market.html" class="btn btn-ghost">Try Live Market Terminal →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>KRONOS</strong> · Local Full-Precision AI Showcase</div>
+      <div class="footer-mono">3D Visuals: Qwen-Image-2512 Full BF16 · Market Engine: Gemma 4 31B FP8 · Verified on 1× RTX 5070 12 GB</div>
     </div>
-  </section>
+  </footer>
 
-  <div class="bento-grid">
-    <div class="bento-card">
-      <h2>Live Market Terminal</h2>
-      <p>Live Binance candlestick & order-book app whose engine was generated locally by Gemma 4 31B FP8 (33.26 GB) in 2.98 GiB VRAM.</p>
-      <img src="assets/depth_grid.png" alt="Live Market Terminal">
-      <a href="market.html" class="btn btn-primary">Launch Terminal</a>
-    </div>
-    <div class="bento-card">
-      <h2>Zero Quantization. Zero Cloud.</h2>
-      <p>Full BF16 video/image & Native FP8 coding models running offline on consumer hardware.</p>
-      <img src="assets/monolith.png" alt="Zero Quantization">
-    </div>
-  </div>
-
-  <div class="table-container" id="benchmarks">
-    <table>
-      <thead>
-        <tr>
-          <th>Model</th>
-          <th>Size</th>
-          <th>VRAM</th>
-          <th>Performance</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>MiniMax-H3 Ref2VA Full BF16</td>
-          <td>66.28 GB</td>
-          <td>7.04-8.74 GiB</td>
-          <td>10.12s Video+Audio (SageAttention 2.2)</td>
-        </tr>
-        <tr>
-          <td>LTX-2.5 22B Full BF16</td>
-          <td>42.02 GB</td>
-          <td>6.60-8.23 GiB</td>
-          <td>10.04s 1280x768 Video+Audio</td>
-        </tr>
-        <tr>
-          <td>Qwen-Image-2512 Full BF16</td>
-          <td>40.86 GB</td>
-          <td>1.62 GiB</td>
-          <td>15.3s per 2K still</td>
-        </tr>
-        <tr>
-          <td>Gemma 4 31B Dense FP8</td>
-          <td>33.26 GB</td>
-          <td>2.98 GiB</td>
-          <td>Generated market-engine.js locally</td>
-        </tr>
-        <tr>
-          <td>Qwen3-Coder-30B-A3B FP8</td>
-          <td>31.18 GB</td>
-          <td>8.40 GiB</td>
-          <td>6.32 tok/s</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="footer">
-    This page was generated 100% locally on 1x RTX 5070 12 GB (HTML/CSS by Qwen3-Coder-30B FP8, 3D visuals by Qwen-Image-2512 Full BF16, Market Engine by Gemma 4 31B FP8).
-  </div>
-
-  <div class="modal" id="earlyAccessModal">
-    <div class="modal-content">
-      <span class="close-btn" onclick="closeModal()">&times;</span>
-      <h2>Early Access Request</h2>
-      <p>Join the exclusive early access program for KRONOS LOCAL ENGINE.</p>
-      <input type="email" id="eaEmail" placeholder="Enter your email" style="width: 100%; padding: 0.8rem 1rem; margin: 1rem 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff; font-family: 'Space Grotesk', sans-serif;">
-      <button class="btn btn-primary" style="width: 100%;" onclick="submitEarlyAccess()">Submit Request</button>
-      <p id="eaConfirm" style="display:none; margin-top: 0.9rem; color: #10B981; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Request logged. We will reach out shortly.</p>
+  <!-- Early Access Modal -->
+  <div class="modal-backdrop" id="earlyAccessModal">
+    <div class="modal-card">
+      <button class="modal-close" aria-label="Close" onclick="closeModal()">&times;</button>
+      <h3>Early Access</h3>
+      <p>Tell us your GPU setup or deployment goal and we will send private beta details.</p>
+      <select class="field" id="eaRole">
+        <option value="creator">Creator / Local Studio (8–16 GB GPU)</option>
+        <option value="vfx">VFX / Agency (24–32 GB GPU)</option>
+        <option value="b2b">API / GPU Cloud Provider (B2B)</option>
+        <option value="sovereign">Sovereign On-Premise AI (Enterprise / PA)</option>
+      </select>
+      <input class="field" type="email" id="eaEmail" placeholder="you@domain.com">
+      <button class="btn btn-primary" style="width:100%;" onclick="submitEarlyAccess()">Submit Request</button>
+      <p id="eaConfirm" style="display:none; margin:14px 0 0; color:var(--emerald); font-family:'JetBrains Mono',monospace; font-size:0.82rem;">
+        ✓ Request recorded. We will follow up soon.
+      </p>
     </div>
   </div>
 
   <script>
+    function toggleDrawer() {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    }
     function openModal() {
-      const m = document.getElementById('earlyAccessModal');
-      if (m) m.style.display = 'flex';
+      document.getElementById('earlyAccessModal').classList.add('open');
     }
     function closeModal() {
-      const m = document.getElementById('earlyAccessModal');
-      if (m) m.style.display = 'none';
+      document.getElementById('earlyAccessModal').classList.remove('open');
     }
     function submitEarlyAccess() {
-      const v = document.getElementById('eaEmail').value.trim();
-      if (!v) return;
+      const email = document.getElementById('eaEmail').value.trim();
+      if (!email || !email.includes('@')) return;
       document.getElementById('eaConfirm').style.display = 'block';
     }
-    window.addEventListener('click', (e) => {
-      const m = document.getElementById('earlyAccessModal');
-      if (e.target === m) closeModal();
+    document.getElementById('earlyAccessModal').addEventListener('click', (e) => {
+      if (e.target.id === 'earlyAccessModal') closeModal();
     });
-    // Subtle 3D mouse-tilt on bento & hero visuals
-    document.querySelectorAll('.bento-card, .hero-visual').forEach((el) => {
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
+
+    const SCALING = {
+      '8gb':  { img: '~28s / img', imgSub: '1.62 GiB Peak VRAM', ltx: '~7.5 min', ltxSub: '6.6 GiB Peak VRAM', h3: '~9.5 min', h3Sub: '7.0 GiB Peak VRAM', llm: '~2.5 tok/s', llmSub: 'Pure streaming mode' },
+      '12gb': { img: '15.3s / img', imgSub: '1.62 GiB Peak VRAM (Measured)', ltx: '~3.9 min', ltxSub: '8.23 GiB Peak VRAM (Measured)', h3: '~5.2 min', h3Sub: '7.04 GiB Peak VRAM (Measured)', llm: '6.43 tok/s', llmSub: '8.40 GiB · Zero Q4 Loops' },
+      '32gb': { img: '~5.5s / img', imgSub: 'Half-resident + PCIe 5.0', ltx: '~1.4 min', ltxSub: '3× BF16 Tensor Cores', h3: '~1.9 min', h3Sub: 'Half-resident + SageAttn 2.2', llm: '~28 tok/s', llmSub: 'Fits 31 GB FP8 nearly full-resident' },
+      '64gb': { img: '~3.8s / img', imgSub: '100% VRAM resident', ltx: '~1.0 min', ltxSub: '100% VRAM resident', h3: '~1.5 min', h3Sub: 'Near-full resident BF16', llm: '50+ tok/s', llmSub: 'Full resident + batch concurrency' }
+    };
+
+    document.querySelectorAll('.gpu-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gpu-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const d = SCALING[btn.dataset.gpu];
+        document.getElementById('scImg').textContent = d.img;
+        document.getElementById('scImgSub').textContent = d.imgSub;
+        document.getElementById('scLtx').textContent = d.ltx;
+        document.getElementById('scLtxSub').textContent = d.ltxSub;
+        document.getElementById('scH3').textContent = d.h3;
+        document.getElementById('scH3Sub').textContent = d.h3Sub;
+        document.getElementById('scLlm').textContent = d.llm;
+        document.getElementById('scLlmSub').textContent = d.llmSub;
       });
-      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
     });
   </script>
 </body>
