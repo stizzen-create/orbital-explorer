@@ -692,3 +692,20 @@ select {
     padding: 14px;
   }
 }
+
+/* Mobile safety override (manual, 3 rules): force single-column stacking at <=720px */
+@media (max-width: 720px) {
+  .credits-strip,
+  .index-strip,
+  .market-kpi-row {
+    grid-template-columns: 1fr;
+  }
+  .app-grid,
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .credit-cell,
+  .index-card {
+    border-right: none;
+  }
+}
