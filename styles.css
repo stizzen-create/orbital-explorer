@@ -516,4 +516,179 @@ select {
 }
 
 .telemetry-bar {
-  height: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 16px;
+  border-top: var(--border);
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.market-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.kpi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.kpi-val {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.orderbook-mini {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ob-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+}
+
+.pos-up {
+  color: var(--success);
+}
+
+.pos-dn {
+  color: var(--danger);
+}
+
+.seq-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+  padding: 12px;
+}
+
+.seq-step {
+  aspect-ratio: 1;
+  background: var(--bg-secondary);
+  border-radius: 2px;
+}
+
+.seq-step.on {
+  background: var(--primary);
+}
+
+.seq-step.playing {
+  background: var(--accent);
+}
+
+.piano-keys {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  padding: 0 12px 12px;
+}
+
+.piano-key {
+  aspect-ratio: 1;
+  background: var(--bg-secondary);
+  border-radius: 2px;
+}
+
+.piano-key.pressed {
+  background: var(--primary);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 24px;
+  border-top: var(--border);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    grid-column: 1 / -1;
+  }
+
+  .credits-strip,
+  .index-strip {
+    grid-column: 1 / -1;
+  }
+
+  .app-grid {
+    grid-column: 1 / -1;
+  }
+
+  .market-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+
+  .nav-rail {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .theme-switcher {
+    flex-wrap: wrap;
+  }
+
+  .hero {
+    padding: 24px 14px;
+  }
+
+  .hero-headline {
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
+  }
+
+  .hero-sculpture-wrap {
+    height: 260px;
+  }
+
+  .credits-strip,
+  .index-strip {
+    grid-column: 1 / -1;
+    padding: 14px;
+  }
+
+  .stage-wrap {
+    padding: 14px;
+  }
+
+  .seq-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .piano-keys {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .footer {
+    padding: 14px;
+  }
+}
