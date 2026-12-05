@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="swiss">
+<html lang="en" data-theme="gallery">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,8 +25,8 @@
     </nav>
 
     <div class="theme-switcher" aria-label="Visual Architecture Switcher">
-      <button class="theme-btn active" data-theme="swiss" title="Direction A — Swiss Brutalist">A · SWISS</button>
-      <button class="theme-btn" data-theme="gallery" title="Direction B — Dark Gallery">B · GALLERY</button>
+      <button class="theme-btn" data-theme="swiss" title="Direction A — Swiss Brutalist">A · SWISS</button>
+      <button class="theme-btn active" data-theme="gallery" title="Direction B — Dark Gallery">B · GALLERY</button>
       <button class="theme-btn" data-theme="instrument" title="Direction C — Industrial Instrument">C · INSTRUMENT</button>
     </div>
   </header>
@@ -34,18 +34,57 @@
   <!-- DEADPAN MANIFESTO HERO -->
   <section class="hero">
     <div>
-      <h1 id="hero-headline" class="hero-headline">THIS SITE HAS NO PURPOSE.</h1>
+      <h1 id="hero-headline" class="hero-headline">NO PURPOSE.<br />JUST PROOF.</h1>
       <p id="hero-sub" class="hero-sub">
-        Built locally with a full-precision 31B model on a single 12 GB consumer GPU. No startup pitch, no waitlist — switch tabs below and test four live browser apps.
+        An interactive exhibition of four local browser apps built on a single 12 GB consumer GPU. Zero cloud APIs, zero startup pitch — drag the 3D sculpture or test the four apps below.
       </p>
     </div>
 
-    <div class="spec-plate" aria-label="Technical Specification">
-      <div class="spec-row"><span class="spec-k">Purpose</span><span class="spec-v accent">NONE</span></div>
-      <div class="spec-row"><span class="spec-k">Model</span><span class="spec-v">31B FULL PRECISION</span></div>
-      <div class="spec-row"><span class="spec-k">Hardware</span><span class="spec-v">1 × 12 GB CONSUMER GPU</span></div>
-      <div class="spec-row"><span class="spec-k">Cloud APIs</span><span class="spec-v">0 (100% LOCAL)</span></div>
-      <div class="spec-row"><span class="spec-k">Live Apps</span><span class="spec-v">04 INTERACTIVE</span></div>
+    <div class="hero-visual">
+      <div class="hero-sculpture-wrap">
+        <span class="crosshair tl">+</span>
+        <span class="crosshair tr">+</span>
+        <span class="crosshair bl">+</span>
+        <span class="crosshair br">+</span>
+        <canvas id="hero-sculpture-canvas" aria-label="Interactive 3D Wireframe Torus and Metallic Prism"></canvas>
+      </div>
+
+      <div class="spec-plate" aria-label="Technical Specification">
+        <div class="spec-row"><span class="spec-k">Purpose</span><span class="spec-v accent">NONE</span></div>
+        <div class="spec-row"><span class="spec-k">Model</span><span class="spec-v">GEMMA 4 31B FP8</span></div>
+        <div class="spec-row"><span class="spec-k">Hardware</span><span class="spec-v">1 × 12 GB CONSUMER GPU</span></div>
+        <div class="spec-row"><span class="spec-k">Cloud APIs</span><span class="spec-v">0 (100% LOCAL)</span></div>
+        <div class="spec-row"><span class="spec-k">Live Apps</span><span class="spec-v">04 INTERACTIVE</span></div>
+      </div>
+    </div>
+
+    <div class="hero-telemetry">
+      <span id="hero-cam-readout">CAM [0.00, 1.42, 4.80] | SHADER: WIRE-PBR | FRAME: 16.6MS | AZIMUTH: 142.8°</span>
+      <span>SCROLL / EXPLORE</span>
+    </div>
+  </section>
+
+  <!-- MODEL PROVENANCE / CREDITS STRIP -->
+  <section class="credits-strip" aria-label="Models Used">
+    <div class="credit-cell">
+      <div class="credit-role">02 Market Engine (JS)</div>
+      <div class="credit-model">Gemma 4 31B Dense FP8</div>
+      <div class="credit-note">33.26 GB local — generated market-engine.js (Binance REST, EMA, R:R)</div>
+    </div>
+    <div class="credit-cell">
+      <div class="credit-role">01 Orbital · 03 Synth · 04 Type</div>
+      <div class="credit-model">Local Browser Engines (0 APIs)</div>
+      <div class="credit-note">Pure Canvas 3D wireframe, WebAudio API synth &amp; SVG/PNG poster engine</div>
+    </div>
+    <div class="credit-cell">
+      <div class="credit-role">Local Cinema Video Rig</div>
+      <div class="credit-model">MiniMax-H3 BF16 · Wan 2.2 FP16 · LTX-2.5 BF16</div>
+      <div class="credit-note">Full-precision 42–66 GB models running on the same 12 GB RTX 5070</div>
+    </div>
+    <div class="credit-cell">
+      <div class="credit-role">Local 4K Stills &amp; Design</div>
+      <div class="credit-model">Sana-1.6B 4K BF16 · Qwen-Image-2512 BF16</div>
+      <div class="credit-note">Native 3840×2160 frames &amp; 40.86 GB BF16 image pipeline on 12 GB VRAM</div>
     </div>
   </section>
 
