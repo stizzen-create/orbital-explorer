@@ -46,7 +46,7 @@
     const copy = THEME_COPY[theme] || THEME_COPY.swiss;
     const h = document.getElementById('hero-headline');
     const s = document.getElementById('hero-sub');
-    if (h) h.textContent = copy.headline;
+    if (h) h.innerHTML = theme === 'gallery' ? 'NO PURPOSE.<br />JUST PROOF.' : copy.headline;
     if (s) s.textContent = copy.sub;
     if (window._redrawTypeStudio) window._redrawTypeStudio();
     if (window._redrawMarketChart) window._redrawMarketChart();
@@ -738,6 +738,146 @@
   }
 
   /* ------------------------------------------------------------------------
+     HERO 3D SCULPTURE (Gallery Direction B: Wireframe Torus + Faceted Metallic Prism)
+     ------------------------------------------------------------------------ */
+  function initHeroSculpture() {
+    const canvas = document.getElementById('hero-sculpture-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const readout = document.getElementById('hero-cam-readout');
+
+    let rotY = 0.55, rotX = 0.38;
+    let dragging = false, lastX = 0, lastY = 0;
+    let lastTs = performance.now();
+
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => (dragging = false));
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.008;
+      rotX = Math.max(-1.25, Math.min(1.25, rotX + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    function project(x, y, z, cx, cy, scale) {
+      const cy1 = Math.cos(rotY), sy1 = Math.sin(rotY);
+      const x1 = x * cy1 - z * sy1;
+      const z1 = x * sy1 + z * cy1;
+      const cx1 = Math.cos(rotX), sx1 = Math.sin(rotX);
+      const y2 = y * cx1 - z1 * sx1;
+      const z2 = y * sx1 + z1 * cx1;
+      const p = 4.2 / (4.2 - z2);
+      return { sx: cx + x1 * scale * p, sy: cy + y2 * scale * p, z: z2 };
+    }
+
+    function draw(ts) {
+      requestAnimationFrame(draw);
+      if (document.documentElement.getAttribute('data-theme') !== 'gallery') return;
+      const dtMs = Math.max(8, Math.min(50, ts - lastTs));
+      lastTs = ts;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const w = canvas.width / dpr, h = canvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!dragging) rotY += 0.0035;
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const scale = Math.min(w, h) * 0.34;
+
+      // Calibration outer ring & axes
+      ctx.strokeStyle = 'rgba(237, 234, 228, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale * 1.38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - scale * 1.48, cy); ctx.lineTo(cx + scale * 1.48, cy);
+      ctx.moveTo(cx, cy - scale * 1.48); ctx.lineTo(cx, cy + scale * 1.48);
+      ctx.stroke();
+
+      // Fine monochrome wireframe torus
+      const R = 0.82, r = 0.31;
+      const uSteps = 44, vSteps = 18;
+      ctx.lineWidth = 0.7;
+      for (let i = 0; i < uSteps; i++) {
+        const u = (i / uSteps) * Math.PI * 2;
+        ctx.beginPath();
+        for (let j = 0; j <= vSteps; j++) {
+          const v = (j / vSteps) * Math.PI * 2;
+          const x = (R + r * Math.cos(v)) * Math.cos(u);
+          const y = (R + r * Math.cos(v)) * Math.sin(u);
+          const z = r * Math.sin(v);
+          const pt = project(x, y, z, cx, cy, scale);
+          if (j === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = 'rgba(237, 234, 228, 0.24)';
+        ctx.stroke();
+      }
+      for (let j = 0; j < vSteps; j += 2) {
+        const v = (j / vSteps) * Math.PI * 2;
+        ctx.beginPath();
+        for (let i = 0; i <= uSteps; i++) {
+          const u = (i / uSteps) * Math.PI * 2;
+          const x = (R + r * Math.cos(v)) * Math.cos(u);
+          const y = (R + r * Math.cos(v)) * Math.sin(u);
+          const z = r * Math.sin(v);
+          const pt = project(x, y, z, cx, cy, scale);
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = 'rgba(237, 234, 228, 0.19)';
+        ctx.stroke();
+      }
+
+      // Piercing faceted brushed-silver metallic prism
+      const verts = [
+        [0.12, -0.18, -0.45], [0.58, -0.42, 0.15], [0.85, -0.08, 0.45], [0.38, 0.18, -0.15],
+        [0.02, 0.24, -0.25],  [0.48, 0.02, 0.35],  [0.72, 0.34, 0.65],  [0.25, 0.56, 0.05]
+      ].map(v => project(v[0], v[1], v[2], cx, cy, scale));
+
+      const faces = [
+        { idx: [0, 1, 2, 3], shade: 'rgba(210, 208, 202, 0.88)' },
+        { idx: [4, 5, 6, 7], shade: 'rgba(62, 62, 66, 0.92)' },
+        { idx: [1, 2, 6, 5], shade: 'rgba(135, 134, 130, 0.92)' },
+        { idx: [0, 3, 7, 4], shade: 'rgba(42, 42, 46, 0.94)' },
+        { idx: [2, 3, 7, 6], shade: 'rgba(175, 173, 168, 0.9)' }
+      ].sort((a, b) => {
+        const za = a.idx.reduce((s, k) => s + verts[k].z, 0) / 4;
+        const zb = b.idx.reduce((s, k) => s + verts[k].z, 0) / 4;
+        return za - zb;
+      });
+
+      faces.forEach(f => {
+        ctx.beginPath();
+        f.idx.forEach((k, ii) => (ii === 0 ? ctx.moveTo(verts[k].sx, verts[k].sy) : ctx.lineTo(verts[k].sx, verts[k].sy)));
+        ctx.closePath();
+        ctx.fillStyle = f.shade;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(237, 234, 228, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      if (readout) {
+        const az = (((rotY * 180) / Math.PI) % 360 + 360) % 360;
+        readout.textContent = `CAM [${Math.sin(rotY).toFixed(2)}, ${rotX.toFixed(2)}, 4.20] | SHADER: WIRE-PBR | FRAME: ${dtMs.toFixed(1)}MS | AZIMUTH: ${az.toFixed(1)}°`;
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
@@ -752,12 +892,13 @@
       if (e.key === '4') setApp('type');
     });
 
+    initHeroSculpture();
     initOrbital();
     initMarket();
     initSynth();
     initTypeStudio();
 
-    const saved = localStorage.getItem('np_theme') || 'swiss';
+    const saved = localStorage.getItem('np_theme') || 'gallery';
     setTheme(saved);
     setApp('orbital');
   });

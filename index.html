@@ -1,1104 +1,329 @@
-```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="gallery">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NO-PURPOSE DEMO // 001</title>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --gallery-bg: #0B0B0D;
-            --gallery-text: #EDEAE4;
-            --gallery-border: rgba(237,234,228,0.16);
-            --gallery-accent: #7A7873;
-            --swiss-bg: #F2F0EB;
-            --swiss-text: #111111;
-            --swiss-accent: #E63B2E;
-            --swiss-border: #111111;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Instrument Serif', serif;
-            background-color: var(--gallery-bg);
-            color: var(--gallery-text);
-            overflow-x: clip;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        body[data-theme="swiss"] {
-            background-color: var(--swiss-bg);
-            color: var(--swiss-text);
-        }
-
-        .top-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            background: rgba(11, 11, 13, 0.8);
-            backdrop-filter: blur(10px);
-            z-index: 100;
-            border-bottom: 1px solid var(--gallery-border);
-        }
-
-        body[data-theme="swiss"] .top-bar {
-            background: rgba(242, 240, 235, 0.8);
-            border-bottom: 1px solid var(--swiss-border);
-        }
-
-        .logo {
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .dock {
-            display: flex;
-            gap: 10px;
-        }
-
-        .dock-btn {
-            padding: 8px 16px;
-            background: rgba(237, 234, 228, 0.08);
-            border: 1px solid var(--gallery-border);
-            border-radius: 20px;
-            color: var(--gallery-text);
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        body[data-theme="swiss"] .dock-btn {
-            background: rgba(17, 17, 17, 0.08);
-            border: 1px solid var(--swiss-border);
-        }
-
-        .dock-btn.active {
-            background: var(--gallery-accent);
-            color: var(--gallery-bg);
-        }
-
-        body[data-theme="swiss"] .dock-btn.active {
-            background: var(--swiss-accent);
-            color: var(--swiss-bg);
-        }
-
-        .status {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            letter-spacing: 0.5px;
-        }
-
-        .theme-toggle {
-            background: none;
-            border: 1px solid var(--gallery-border);
-            color: var(--gallery-text);
-            padding: 4px 12px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-        }
-
-        body[data-theme="swiss"] .theme-toggle {
-            border: 1px solid var(--swiss-border);
-            color: var(--swiss-text);
-        }
-
-        .hero {
-            display: flex;
-            min-height: 100vh;
-            padding-top: 60px;
-            padding-bottom: 40px;
-        }
-
-        .hero-content {
-            flex: 1;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .hero-text {
-            max-width: 500px;
-        }
-
-        .hero-text h1 {
-            font-size: 5rem;
-            line-height: 1.1;
-            letter-spacing: -2px;
-            margin-bottom: 10px;
-        }
-
-        .hero-text h2 {
-            font-size: 3rem;
-            line-height: 1.2;
-            margin-bottom: 30px;
-        }
-
-        .hero-text p {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 14px;
-            line-height: 1.6;
-            letter-spacing: 0.5px;
-            margin-bottom: 20px;
-        }
-
-        .hero-canvas {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        canvas {
-            max-width: 100%;
-            max-height: 70vh;
-        }
-
-        .telemetry {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            padding: 10px 20px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            letter-spacing: 0.5px;
-            background: rgba(11, 11, 13, 0.8);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid var(--gallery-border);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        body[data-theme="swiss"] .telemetry {
-            background: rgba(242, 240, 235, 0.8);
-            border-top: 1px solid var(--swiss-border);
-        }
-
-        .model-provenance {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            padding: 40px 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .provenance-card {
-            padding: 20px;
-            border: 1px solid var(--gallery-border);
-            border-radius: 8px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
-        body[data-theme="swiss"] .provenance-card {
-            border: 1px solid var(--swiss-border);
-        }
-
-        .app-container {
-            display: none;
-            padding: 40px 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .app-container.active {
-            display: block;
-        }
-
-        .app-header {
-            margin-bottom: 30px;
-        }
-
-        .app-header h2 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-
-        .app-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-
-        .canvas-container {
-            border: 1px solid var(--gallery-border);
-            border-radius: 8px;
-            overflow: hidden;
-            background: rgba(0, 0, 0, 0.1);
-        }
-
-        body[data-theme="swiss"] .canvas-container {
-            border: 1px solid var(--swiss-border);
-        }
-
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .control-group label {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 14px;
-        }
-
-        .control-group input, .control-group select {
-            padding: 8px 12px;
-            border: 1px solid var(--gallery-border);
-            border-radius: 4px;
-            background: rgba(0, 0, 0, 0.1);
-            color: var(--gallery-text);
-            font-family: 'IBM Plex Mono', monospace;
-        }
-
-        body[data-theme="swiss"] .control-group input, 
-        body[data-theme="swiss"] .control-group select {
-            border: 1px solid var(--swiss-border);
-            background: rgba(0, 0, 0, 0.05);
-        }
-
-        .kpi {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .kpi-item {
-            text-align: center;
-        }
-
-        .kpi-value {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-        .kpi-label {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 12px;
-            opacity: 0.7;
-        }
-
-        .sequencer {
-            display: grid;
-            grid-template-columns: repeat(16, 1fr);
-            gap: 4px;
-            margin-bottom: 20px;
-        }
-
-        .step {
-            height: 40px;
-            background: rgba(237, 234, 228, 0.1);
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .step.active {
-            background: var(--gallery-accent);
-        }
-
-        body[data-theme="swiss"] .step.active {
-            background: var(--swiss-accent);
-        }
-
-        .keyboard {
-            display: flex;
-            gap: 4px;
-            margin-top: 20px;
-        }
-
-        .key {
-            flex: 1;
-            height: 60px;
-            background: rgba(237, 234, 228, 0.1);
-            border: 1px solid var(--gallery-border);
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        body[data-theme="swiss"] .key {
-            border: 1px solid var(--swiss-border);
-        }
-
-        .key.active {
-            background: var(--gallery-accent);
-            color: var(--gallery-bg);
-        }
-
-        body[data-theme="swiss"] .key.active {
-            background: var(--swiss-accent);
-            color: var(--swiss-bg);
-        }
-
-        .export-btn {
-            padding: 10px 20px;
-            background: rgba(237, 234, 228, 0.1);
-            border: 1px solid var(--gallery-border);
-            border-radius: 4px;
-            color: var(--gallery-text);
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        body[data-theme="swiss"] .export-btn {
-            border: 1px solid var(--swiss-border);
-        }
-
-        .export-btn:hover {
-            background: var(--gallery-accent);
-            color: var(--gallery-bg);
-        }
-
-        body[data-theme="swiss"] .export-btn:hover {
-            background: var(--swiss-accent);
-            color: var(--swiss-bg);
-        }
-
-        @media (max-width: 768px) {
-            .hero {
-                flex-direction: column;
-            }
-            
-            .hero-content {
-                order: 2;
-            }
-            
-            .hero-canvas {
-                order: 1;
-            }
-            
-            .app-content {
-                grid-template-columns: 1fr;
-            }
-            
-            .model-provenance {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NO-PURPOSE DEMO // 001 — Local 31B Full Precision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-theme="gallery">
-    <div class="top-bar">
-        <div class="logo">NO-PURPOSE DEMO</div>
-        <div class="dock">
-            <button class="dock-btn active" data-app="01">01 Orbital</button>
-            <button class="dock-btn" data-app="02">02 Market</button>
-            <button class="dock-btn" data-app="03">03 Synth Lab</button>
-            <button class="dock-btn" data-app="04">04 Type Studio</button>
-        </div>
-        <div class="status">31B · LOCAL · 12GB</div>
-        <button class="theme-toggle">GALLERY / SWISS</button>
+<body>
+  <!-- TOP NAVIGATION & LIVE THEME SWITCHER -->
+  <header class="topbar">
+    <div class="brand-meta">
+      <span class="status-dot"></span>
+      <span>DEMO SITE — 001 / LOCAL 31B FULL PRECISION</span>
     </div>
 
-    <div class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1>NO PURPOSE.</h1>
-                <h2>JUST PROOF.</h2>
-                <p>This website has no purpose. It exists only to prove it was generated 100% locally by full-precision 30B+ models on a single 12 GB consumer GPU.</p>
-            </div>
-        </div>
-        <div class="hero-canvas">
-            <canvas id="hero-canvas" width="500" height="500"></canvas>
-        </div>
+    <nav class="nav-rail" aria-label="Interactive Applications">
+      <button class="nav-tab active" data-app="orbital">[01] ORBITAL</button>
+      <button class="nav-tab" data-app="market">[02] MARKET</button>
+      <button class="nav-tab" data-app="synth">[03] SYNTH LAB</button>
+      <button class="nav-tab" data-app="type">[04] TYPE STUDIO</button>
+    </nav>
+
+    <div class="theme-switcher" aria-label="Visual Architecture Switcher">
+      <button class="theme-btn" data-theme="swiss" title="Direction A — Swiss Brutalist">A · SWISS</button>
+      <button class="theme-btn active" data-theme="gallery" title="Direction B — Dark Gallery">B · GALLERY</button>
+      <button class="theme-btn" data-theme="instrument" title="Direction C — Industrial Instrument">C · INSTRUMENT</button>
+    </div>
+  </header>
+
+  <!-- DEADPAN MANIFESTO HERO -->
+  <section class="hero">
+    <div>
+      <h1 id="hero-headline" class="hero-headline">NO PURPOSE.<br />JUST PROOF.</h1>
+      <p id="hero-sub" class="hero-sub">
+        An interactive exhibition of four local browser apps built on a single 12 GB consumer GPU. Zero cloud APIs, zero startup pitch — drag the 3D sculpture or test the four apps below.
+      </p>
     </div>
 
-    <div class="model-provenance">
-        <div class="provenance-card">
-            <strong>Qwen3-Coder-30B-FP8</strong><br>
-            (31.18 GB local)<br>
-            Website UI, 3D Hero Canvas, Orbital, Synth Lab & Type Studio
-        </div>
-        <div class="provenance-card">
-            <strong>Gemma 4 31B Dense FP8</strong><br>
-            (33.26 GB local)<br>
-            market-engine.js (Live Binance REST, EMA & Risk/Reward)
-        </div>
-        <div class="provenance-card">
-            <strong>Hardware</strong><br>
-            Single 12 GB RTX 5070, 0 Cloud APIs
-        </div>
-        <div class="provenance-card">
-            <strong>Precision</strong><br>
-            Native FP8 / BF16, zero GGUF Q4 quantization
-        </div>
+    <div class="hero-visual">
+      <div class="hero-sculpture-wrap">
+        <span class="crosshair tl">+</span>
+        <span class="crosshair tr">+</span>
+        <span class="crosshair bl">+</span>
+        <span class="crosshair br">+</span>
+        <canvas id="hero-sculpture-canvas" aria-label="Interactive 3D Wireframe Torus and Metallic Prism"></canvas>
+      </div>
+
+      <div class="spec-plate" aria-label="Technical Specification">
+        <div class="spec-row"><span class="spec-k">Purpose</span><span class="spec-v accent">NONE</span></div>
+        <div class="spec-row"><span class="spec-k">Model</span><span class="spec-v">GEMMA 4 31B FP8</span></div>
+        <div class="spec-row"><span class="spec-k">Hardware</span><span class="spec-v">1 × 12 GB CONSUMER GPU</span></div>
+        <div class="spec-row"><span class="spec-k">Cloud APIs</span><span class="spec-v">0 (100% LOCAL)</span></div>
+        <div class="spec-row"><span class="spec-k">Live Apps</span><span class="spec-v">04 INTERACTIVE</span></div>
+      </div>
     </div>
 
-    <div class="app-container active" id="app-01">
-        <div class="app-header">
-            <h2>01 ORBITAL</h2>
-            <p>Interactive 3D wireframe globe & Keplerian satellite orbit simulator</p>
-        </div>
-        <div class="app-content">
-            <div class="canvas-container">
-                <canvas id="orbital-canvas" width="500" height="500"></canvas>
-            </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label for="inclination">Inclination (deg)</label>
-                    <input type="range" id="inclination" min="0" max="180" value="45">
-                </div>
-                <div class="control-group">
-                    <label for="eccentricity">Eccentricity</label>
-                    <input type="range" id="eccentricity" min="0" max="1" step="0.01" value="0.1">
-                </div>
-                <div class="control-group">
-                    <label for="speed">Speed</label>
-                    <input type="range" id="speed" min="0.1" max="5" step="0.1" value="1">
-                </div>
-                <div class="control-group">
-                    <label>Position: <span id="position">0, 0, 0</span></label>
-                </div>
-                <div class="control-group">
-                    <label>Altitude: <span id="altitude">0 km</span></label>
-                </div>
-            </div>
-        </div>
+    <div class="hero-telemetry">
+      <span id="hero-cam-readout">CAM [0.00, 1.42, 4.80] | SHADER: WIRE-PBR | FRAME: 16.6MS | AZIMUTH: 142.8°</span>
+      <span>SCROLL / EXPLORE</span>
     </div>
+  </section>
 
-    <div class="app-container" id="app-02">
-        <div class="app-header">
-            <h2>02 MARKET</h2>
-            <p>Live Binance REST, EMA & Risk/Reward calculator</p>
-        </div>
-        <div class="app-content">
-            <div class="canvas-container">
-                <canvas id="market-canvas" width="500" height="300"></canvas>
-            </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label for="pair">Pair</label>
-                    <select id="pair">
-                        <option value="BTCUSDT">BTCUSDT</option>
-                        <option value="ETHUSDT">ETHUSDT</option>
-                        <option value="SOLUSDT">SOLUSDT</option>
-                        <option value="BNBUSDT">BNBUSDT</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label for="interval">Interval</label>
-                    <select id="interval">
-                        <option value="1m">1m</option>
-                        <option value="5m">5m</option>
-                        <option value="15m">15m</option>
-                        <option value="1h">1h</option>
-                    </select>
-                </div>
-                <div class="kpi">
-                    <div class="kpi-item">
-                        <div class="kpi-value" id="price">$0.00</div>
-                        <div class="kpi-label">PRICE</div>
-                    </div>
-                    <div class="kpi-item">
-                        <div class="kpi-value" id="change">0.00%</div>
-                        <div class="kpi-label">24H CHANGE</div>
-                    </div>
-                    <div class="kpi-item">
-                        <div class="kpi-value" id="spread">0.00%</div>
-                        <div class="kpi-label">SPREAD</div>
-                    </div>
-                </div>
-                <div class="control-group">
-                    <label for="risk">Risk %</label>
-                    <input type="range" id="risk" min="0.1" max="5" step="0.1" value="1">
-                </div>
-                <div class="control-group">
-                    <label for="entry">Entry</label>
-                    <input type="number" id="entry" value="0">
-                </div>
-                <div class="control-group">
-                    <label for="sl">Stop Loss</label>
-                    <input type="number" id="sl" value="0">
-                </div>
-                <div class="control-group">
-                    <label for="tp">Take Profit</label>
-                    <input type="number" id="tp" value="0">
-                </div>
-                <div class="control-group">
-                    <label>Risk/Reward: <span id="risk-reward">0.00</span></label>
-                </div>
-            </div>
-        </div>
+  <!-- MODEL PROVENANCE / CREDITS STRIP -->
+  <section class="credits-strip" aria-label="Models Used">
+    <div class="credit-cell">
+      <div class="credit-role">02 Market Engine (JS)</div>
+      <div class="credit-model">Gemma 4 31B Dense FP8</div>
+      <div class="credit-note">33.26 GB local — generated market-engine.js (Binance REST, EMA 9/21, Risk/Reward)</div>
     </div>
-
-    <div class="app-container" id="app-03">
-        <div class="app-header">
-            <h2>03 SYNTH LAB</h2>
-            <p>Real WebAudio API polyphonic synthesizer</p>
-        </div>
-        <div class="app-content">
-            <div class="canvas-container">
-                <canvas id="synth-canvas" width="500" height="200"></canvas>
-            </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label for="bpm">BPM</label>
-                    <input type="range" id="bpm" min="60" max="200" value="120">
-                </div>
-                <div class="control-group">
-                    <label for="waveform">Waveform</label>
-                    <select id="waveform">
-                        <option value="sine">Sine</option>
-                        <option value="square">Square</option>
-                        <option value="sawtooth">Sawtooth</option>
-                        <option value="triangle">Triangle</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label for="cutoff">Low-Pass Cutoff</label>
-                    <input type="range" id="cutoff" min="100" max="5000" value="1000">
-                </div>
-                <div class="control-group">
-                    <label>Sequencer</label>
-                    <div class="sequencer" id="sequencer"></div>
-                </div>
-                <div class="control-group">
-                    <label>Keyboard</label>
-                    <div class="keyboard" id="keyboard"></div>
-                </div>
-            </div>
-        </div>
+    <div class="credit-cell">
+      <div class="credit-role">Site CSS &amp; Visual System</div>
+      <div class="credit-model">Qwen3-Coder-30B-FP8</div>
+      <div class="credit-note">31.18 GB local — generated styles.css (Dark Gallery, Swiss Brutalist &amp; Industrial UI)</div>
     </div>
-
-    <div class="app-container" id="app-04">
-        <div class="app-header">
-            <h2>04 TYPE STUDIO</h2>
-            <p>Interactive Swiss editorial poster generator</p>
-        </div>
-        <div class="app-content">
-            <div class="canvas-container">
-                <canvas id="type-canvas" width="500" height="500"></canvas>
-            </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label for="headline">Headline</label>
-                    <input type="text" id="headline" value="NO PURPOSE">
-                </div>
-                <div class="control-group">
-                    <label for="footer">Footer</label>
-                    <input type="text" id="footer" value="JUST PROOF">
-                </div>
-                <div class="control-group">
-                    <label for="layout">Layout</label>
-                    <select id="layout">
-                        <option value="split">Split</option>
-                        <option value="radial">Radial</option>
-                        <option value="columns">Columns</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label>
-                        <input type="checkbox" id="grid"> Grid
-                    </label>
-                </div>
-                <div class="control-group">
-                    <label>
-                        <input type="checkbox" id="invert"> Invert
-                    </label>
-                </div>
-                <button class="export-btn" id="export-btn">Export PNG</button>
-            </div>
-        </div>
+    <div class="credit-cell">
+      <div class="credit-role">01 Orbital · 03 Synth · 04 Type</div>
+      <div class="credit-model">Zero-API Browser Apps</div>
+      <div class="credit-note">Interactive 3D wireframe Canvas, WebAudio polyphonic synth &amp; PNG/SVG poster studio</div>
     </div>
-
-    <div class="telemetry">
-        <div id="telemetry-text">CAM [0.00, 1.42, 4.80] | SHADER: WIRE-PBR | FRAME: 16.6ms | AZIMUTH: 0°</div>
-        <div>SCROLL / EXPLORE</div>
+    <div class="credit-cell">
+      <div class="credit-role">Execution Hardware</div>
+      <div class="credit-model">1 × RTX 5070 (12 GB VRAM)</div>
+      <div class="credit-note">100% local full-precision weights (FP8 / BF16) — zero cloud APIs, zero Q4 GGUF</div>
     </div>
+  </section>
 
-    <script>
-        // Theme toggle
-        const themeToggle = document.querySelector('.theme-toggle');
-        const body = document.body;
-        
-        themeToggle.addEventListener('click', () => {
-            if (body.getAttribute('data-theme') === 'gallery') {
-                body.setAttribute('data-theme', 'swiss');
-                themeToggle.textContent = 'SWISS / GALLERY';
-            } else {
-                body.setAttribute('data-theme', 'gallery');
-                themeToggle.textContent = 'GALLERY / SWISS';
-            }
-        });
+  <!-- 4-APP INDEX STRIP -->
+  <section class="index-strip" aria-label="Application Index">
+    <button class="index-card active" data-app="orbital">
+      <span class="index-num"><span>01 / SCIENCE</span><span class="dot-indicator"></span></span>
+      <span class="index-title">Orbital Explorer</span>
+      <span class="index-desc">Interactive 3D wireframe satellite orbit &amp; Keplerian telemetry simulator.</span>
+    </button>
+    <button class="index-card" data-app="market">
+      <span class="index-num"><span>02 / FINANCE</span><span class="dot-indicator"></span></span>
+      <span class="index-title">Market Terminal</span>
+      <span class="index-desc">Live Binance REST candles, EMA 9/21, orderbook &amp; R:R position sizer.</span>
+    </button>
+    <button class="index-card" data-app="synth">
+      <span class="index-num"><span>03 / AUDIO</span><span class="dot-indicator"></span></span>
+      <span class="index-title">Synth Lab</span>
+      <span class="index-desc">Polyphonic WebAudio synthesizer, 16-step sequencer &amp; live oscilloscope.</span>
+    </button>
+    <button class="index-card" data-app="type">
+      <span class="index-num"><span>04 / DESIGN</span><span class="dot-indicator"></span></span>
+      <span class="index-title">Type Studio</span>
+      <span class="index-desc">Swiss editorial poster generator with live grid controls &amp; PNG/SVG export.</span>
+    </button>
+  </section>
 
-        // App switching
-        const dockButtons = document.querySelectorAll('.dock-btn');
-        const appContainers = document.querySelectorAll('.app-container');
-        
-        dockButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                const appId = button.getAttribute('data-app');
-                
-                // Update active button
-                dockButtons.forEach(btn => btn.classList.remove('active'));
-                button.classList.add('active');
-                
-                // Show active app
-                appContainers.forEach(container => {
-                    container.classList.remove('active');
-                    if (container.id === `app-${appId}`) {
-                        container.classList.add('active');
-                    }
-                });
-            });
-        });
+  <!-- MAIN INTERACTIVE STAGE -->
+  <main class="stage-wrap">
+    <!-- APP 01: ORBITAL EXPLORER -->
+    <section id="app-orbital" class="app-panel active">
+      <div class="app-grid">
+        <div class="canvas-box">
+          <div class="box-head">
+            <span>01 // ORBITAL MECHANICS VIEWPORT</span>
+            <span>DRAG TO ORBIT · LIVE 60FPS</span>
+          </div>
+          <canvas id="orbital-canvas" class="stage-canvas"></canvas>
+          <div id="orb-telemetry" class="telemetry-bar"></div>
+        </div>
 
-        // Keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            if (e.key >= '1' && e.key <= '4') {
-                const index = parseInt(e.key) - 1;
-                dockButtons[index].click();
-            }
-        });
+        <aside class="ctrl-box">
+          <div class="box-head"><span>ORBITAL PARAMETERS</span><span>KEPLER</span></div>
+          <div class="box-body">
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="orb-incl"><span>Inclination</span><strong id="orb-incl-v">32°</strong></label>
+              <input id="orb-incl" type="range" min="0" max="85" step="1" value="32" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="orb-ecc"><span>Eccentricity</span><strong id="orb-ecc-v">0.24</strong></label>
+              <input id="orb-ecc" type="range" min="0" max="0.65" step="0.01" value="0.24" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="orb-spd"><span>Time Warp</span><strong id="orb-spd-v">1.0x</strong></label>
+              <input id="orb-spd" type="range" min="0.2" max="4.0" step="0.1" value="1.0" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="orb-sats"><span>Constellation</span><strong id="orb-sats-v">3</strong></label>
+              <input id="orb-sats" type="range" min="1" max="8" step="1" value="3" />
+            </div>
+            <div class="spec-plate" style="margin-top:auto;">
+              <div class="spec-row"><span class="spec-k">Engine</span><span class="spec-v">Canvas 2D Projection</span></div>
+              <div class="spec-row"><span class="spec-k">Shortcuts</span><span class="spec-v">Keys 1 – 4 Switch Tabs</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-        // Hero Canvas - 3D Wireframe Torus
-        const heroCanvas = document.getElementById('hero-canvas');
-        const heroCtx = heroCanvas.getContext('2d');
-        let rotation = 0;
-        let isDragging = false;
-        let lastX = 0;
+    <!-- APP 02: MARKET TERMINAL -->
+    <section id="app-market" class="app-panel">
+      <div class="app-grid">
+        <div class="canvas-box">
+          <div class="box-head">
+            <span>02 // LIVE MARKET TERMINAL (GEMMA 4 31B ENGINE)</span>
+            <span id="mkt-status">READY</span>
+          </div>
+          <div class="market-kpi-row">
+            <div class="kpi-cell"><div class="kpi-label">Last Price</div><div id="mkt-price" class="kpi-val">—</div></div>
+            <div class="kpi-cell"><div class="kpi-label">24h Change</div><div id="mkt-chg" class="kpi-val">—</div></div>
+            <div class="kpi-cell"><div class="kpi-label">24h High</div><div id="mkt-hi" class="kpi-val">—</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Spread</div><div id="mkt-spread" class="kpi-val">—</div></div>
+          </div>
+          <canvas id="market-canvas" class="stage-canvas" style="min-height:360px;cursor:crosshair;"></canvas>
+          <div class="telemetry-bar">
+            <span>SOLID: <strong>EMA 9</strong></span>
+            <span>DASHED: <strong>EMA 21</strong></span>
+            <span>MODULE: <strong>market-engine.js</strong></span>
+          </div>
+        </div>
 
-        function drawTorus(ctx, width, height) {
-            ctx.clearRect(0, 0, width, height);
-            
-            const centerX = width / 2;
-            const centerY = height / 2;
-            const majorRadius = 100;
-            const minorRadius = 40;
-            
-            // Draw calibration rings
-            ctx.strokeStyle = 'rgba(237, 234, 228, 0.2)';
-            ctx.lineWidth = 1;
-            
-            for (let i = 0; i < 3; i++) {
-                const radius = majorRadius + i * 20;
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            
-            // Draw crosshairs
-            ctx.beginPath();
-            ctx.moveTo(centerX - 20, centerY);
-            ctx.lineTo(centerX + 20, centerY);
-            ctx.moveTo(centerX, centerY - 20);
-            ctx.lineTo(centerX, centerY + 20);
-            ctx.stroke();
-            
-            // Draw wireframe torus
-            ctx.strokeStyle = '#EDEAE4';
-            ctx.lineWidth = 1;
-            
-            const segments = 30;
-            const rings = 20;
-            
-            for (let i = 0; i < rings; i++) {
-                const phi = (i / rings) * Math.PI * 2;
-                const y = Math.sin(phi) * majorRadius;
-                const z = Math.cos(phi) * majorRadius;
-                
-                ctx.beginPath();
-                for (let j = 0; j <= segments; j++) {
-                    const theta = (j / segments) * Math.PI * 2 + rotation;
-                    const x = Math.cos(theta) * minorRadius;
-                    const x2 = Math.cos(theta + 0.1) * minorRadius;
-                    
-                    const screenX1 = centerX + x;
-                    const screenY1 = centerY + y;
-                    const screenX2 = centerX + x2;
-                    const screenY2 = centerY + y;
-                    
-                    if (j === 0) {
-                        ctx.moveTo(screenX1, screenY1);
-                    } else {
-                        ctx.lineTo(screenX1, screenY1);
-                    }
-                }
-                ctx.stroke();
-            }
-            
-            // Draw rotating prism
-            ctx.strokeStyle = '#E63B2E';
-            ctx.lineWidth = 2;
-            
-            const prismSize = 30;
-            const prismPoints = [
-                [0, -prismSize, 0],
-                [prismSize, 0, 0],
-                [0, prismSize, 0],
-                [-prismSize, 0, 0],
-                [0, 0, prismSize]
-            ];
-            
-            const rotatedPoints = prismPoints.map(point => {
-                const [x, y, z] = point;
-                const cos = Math.cos(rotation);
-                const sin = Math.sin(rotation);
-                return [
-                    x * cos - z * sin,
-                    y,
-                    x * sin + z * cos
-                ];
-            });
-            
-            ctx.beginPath();
-            ctx.moveTo(centerX + rotatedPoints[0][0], centerY + rotatedPoints[0][1]);
-            for (let i = 1; i < rotatedPoints.length; i++) {
-                ctx.lineTo(centerX + rotatedPoints[i][0], centerY + rotatedPoints[i][1]);
-            }
-            ctx.closePath();
-            ctx.stroke();
-        }
+        <aside class="ctrl-box">
+          <div class="box-head"><span>FEED &amp; RISK SIZER</span><span>LIVE</span></div>
+          <div class="box-body">
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="mkt-symbol"><span>Pair</span></label>
+              <select id="mkt-symbol">
+                <option value="BTCUSDT">BTC / USDT</option>
+                <option value="ETHUSDT">ETH / USDT</option>
+                <option value="SOLUSDT">SOL / USDT</option>
+                <option value="BNBUSDT">BNB / USDT</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="mkt-interval"><span>Interval</span></label>
+              <select id="mkt-interval">
+                <option value="1m">1 Minute</option>
+                <option value="5m" selected>5 Minutes</option>
+                <option value="15m">15 Minutes</option>
+                <option value="1h">1 Hour</option>
+              </select>
+            </div>
+            <button id="mkt-refresh" class="btn primary">REFRESH FEED</button>
 
-        function animateHero() {
-            rotation += 0.01;
-            drawTorus(heroCtx, heroCanvas.width, heroCanvas.height);
-            requestAnimationFrame(animateHero);
-        }
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Account USD / Risk %</span></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <input id="rr-acc" type="number" value="10000" min="100" step="500" />
+                <input id="rr-risk" type="number" value="1.5" min="0.1" max="10" step="0.1" />
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Stop % / Target %</span></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <input id="rr-sl" type="number" value="2.0" min="0.2" step="0.2" />
+                <input id="rr-tp" type="number" value="5.0" min="0.2" step="0.2" />
+              </div>
+            </div>
+            <div id="rr-out" class="spec-plate"></div>
+            <div id="mkt-orderbook" class="orderbook-mini"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-        heroCanvas.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            lastX = e.clientX;
-        });
+    <!-- APP 03: SYNTH LAB -->
+    <section id="app-synth" class="app-panel">
+      <div class="app-grid">
+        <div class="canvas-box">
+          <div class="box-head">
+            <span>03 // WEBAUDIO SYNTHESIZER &amp; OSCILLOSCOPE</span>
+            <span>KEYS [A – K] OR CLICK</span>
+          </div>
+          <canvas id="synth-canvas" class="stage-canvas" style="min-height:240px;cursor:default;"></canvas>
+          <div id="seq-grid" class="seq-grid" aria-label="16 Step Sequencer"></div>
+          <div id="piano-keys" class="piano-keys" aria-label="Playable Keyboard"></div>
+        </div>
 
-        heroCanvas.addEventListener('mousemove', (e) => {
-            if (isDragging) {
-                const deltaX = e.clientX - lastX;
-                rotation += deltaX * 0.01;
-                lastX = e.clientX;
-            }
-        });
+        <aside class="ctrl-box">
+          <div class="box-head"><span>SYNTH ENGINE</span><span>WEBAUDIO</span></div>
+          <div class="box-body">
+            <div class="btn-row">
+              <button id="syn-play" class="btn primary" style="flex:1;">PLAY SEQUENCER</button>
+              <button id="syn-rand" class="btn">RANDOMIZE</button>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="syn-wave"><span>Oscillator Wave</span></label>
+              <select id="syn-wave">
+                <option value="sawtooth" selected>Sawtooth (Analog)</option>
+                <option value="square">Square (Chiptune)</option>
+                <option value="triangle">Triangle (Soft)</option>
+                <option value="sine">Sine (Pure)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="syn-cut"><span>Low-Pass Cutoff</span><strong id="syn-cut-v">1800 Hz</strong></label>
+              <input id="syn-cut" type="range" min="180" max="8000" step="20" value="1800" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="syn-res"><span>Resonance (Q)</span><strong id="syn-res-v">4.5</strong></label>
+              <input id="syn-res" type="range" min="0.5" max="18" step="0.5" value="4.5" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="syn-bpm"><span>Tempo</span><strong id="syn-bpm-v">118 BPM</strong></label>
+              <input id="syn-bpm" type="range" min="70" max="165" step="1" value="118" />
+            </div>
+            <div class="spec-plate" style="margin-top:auto;">
+              <div class="spec-row"><span class="spec-k">Synthesis</span><span class="spec-v">Zero-sample WebAudio</span></div>
+              <div class="spec-row"><span class="spec-k">Scope</span><span class="spec-v">1024-pt FFT Time Domain</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-        heroCanvas.addEventListener('mouseup', () => {
-            isDragging = false;
-        });
+    <!-- APP 04: TYPE STUDIO -->
+    <section id="app-type" class="app-panel">
+      <div class="app-grid">
+        <div class="canvas-box">
+          <div class="box-head">
+            <span>04 // SWISS EDITORIAL POSTER STUDIO</span>
+            <span>EXPORT READY · PNG / SVG</span>
+          </div>
+          <canvas id="type-canvas" class="stage-canvas" style="min-height:480px;cursor:default;"></canvas>
+        </div>
 
-        heroCanvas.addEventListener('mouseleave', () => {
-            isDragging = false;
-        });
+        <aside class="ctrl-box">
+          <div class="box-head"><span>POSTER CONTROLS</span><span>SWISS GRID</span></div>
+          <div class="box-body">
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="typ-title"><span>Headline</span></label>
+              <input id="typ-title" type="text" value="NO PURPOSE JUST PROOF" maxlength="40" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="typ-sub"><span>Footer Specimen</span></label>
+              <input id="typ-sub" type="text" value="LOCAL 31B FULL PRECISION · 12 GB VRAM" maxlength="60" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="typ-layout"><span>Composition</span></label>
+              <select id="typ-layout">
+                <option value="split" selected>Brutalist Block Split</option>
+                <option value="radial">Radial Accent Disc</option>
+                <option value="columns">Staggered Editorial Columns</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label" for="typ-scale"><span>Type Scale</span><strong id="typ-scale-v">100%</strong></label>
+              <input id="typ-scale" type="range" min="0.6" max="1.45" step="0.05" value="1.0" />
+            </div>
+            <div class="btn-row" style="align-items:center;font-family:var(--font-mono);font-size:11px;">
+              <label><input id="typ-grid" type="checkbox" checked /> SHOW GRID</label>
+              <label><input id="typ-invert" type="checkbox" /> INVERT INK</label>
+            </div>
+            <div class="btn-row" style="margin-top:auto;">
+              <button id="typ-png" class="btn primary" style="flex:1;">EXPORT PNG</button>
+              <button id="typ-svg" class="btn" style="flex:1;">EXPORT SVG</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
 
-        // Orbital Canvas
-        const orbitalCanvas = document.getElementById('orbital-canvas');
-        const orbitalCtx = orbitalCanvas.getContext('2d');
-        let orbitalRotation = 0;
-        let inclination = 45;
-        let eccentricity = 0.1;
-        let speed = 1;
+  <footer class="footer">
+    <span>NO-PURPOSE DEMO // 001 — ZERO PURPOSE. ZERO CLOUD APIS.</span>
+    <span>SWITCH THEMES LIVE: [A · SWISS] [B · GALLERY] [C · INSTRUMENT]</span>
+  </footer>
 
-        function drawOrbital() {
-            orbitalCtx.clearRect(0, 0, orbitalCanvas.width, orbitalCanvas.height);
-            
-            const centerX = orbitalCanvas.width / 2;
-            const centerY = orbitalCanvas.height / 2;
-            const earthRadius = 50;
-            const orbitRadius = 150;
-            
-            // Draw Earth
-            orbitalCtx.beginPath();
-            orbitalCtx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2);
-            orbitalCtx.fillStyle = '#7A7873';
-            orbitalCtx.fill();
-            
-            // Draw orbit path
-            orbitalCtx.beginPath();
-            orbitalCtx.ellipse(centerX, centerY, orbitRadius, orbitRadius * Math.cos(inclination * Math.PI / 180), 0, 0, Math.PI * 2);
-            orbitalCtx.strokeStyle = 'rgba(237, 234, 228, 0.3)';
-            orbitalCtx.lineWidth = 1;
-            orbitalCtx.stroke();
-            
-            // Draw satellite
-            const angle = orbitalRotation;
-            const x = centerX + Math.cos(angle) * orbitRadius;
-            const y = centerY + Math.sin(angle) * orbitRadius * Math.cos(inclination * Math.PI / 180);
-            
-            orbitalCtx.beginPath();
-            orbitalCtx.arc(x, y, 8, 0, Math.PI * 2);
-            orbitalCtx.fillStyle= '#E63B2E';
-            orbitalCtx.fill();
-            
-            // Draw trail
-            orbitalCtx.beginPath();
-            orbitalCtx.arc(x, y, 3, 0, Math.PI * 2);
-            orbitalCtx.fillStyle = 'rgba(230, 59, 46, 0.5)';
-            orbitalCtx.fill();
-            
-            orbitalRotation += 0.01 * speed;
-        }
-
-        function animateOrbital() {
-            drawOrbital();
-            requestAnimationFrame(animateOrbital);
-        }
-
-        // Market Engine
-        window.KronosMarketEngine = {
-            init: function() {
-                this.data = {
-                    assets: ['BTC', 'ETH', 'SOL', 'XRP'],
-                    prices: [43250, 2340, 98, 0.5],
-                    changes: [2.3, -1.2, 0.8, 0.1]
-                };
-                this.render();
-            },
-            render: function() {
-                const container = document.getElementById('market-container');
-                if (!container) return;
-                
-                let html = '<div class="market-grid">';
-                this.data.assets.forEach((asset, i) => {
-                    const price = this.data.prices[i];
-                    const change = this.data.changes[i];
-                    const changeClass = change >= 0 ? 'up' : 'down';
-                    html += `
-                        <div class="market-item">
-                            <div class="asset-name">${asset}</div>
-                            <div class="asset-price">$${price.toLocaleString()}</div>
-                            <div class="asset-change ${changeClass}">${change > 0 ? '+' : ''}${change}%</div>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-                container.innerHTML = html;
-            }
-        };
-
-        // Synth Lab
-        class SynthLab {
-            constructor() {
-                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                this.oscillators = [];
-                this.gainNodes = [];
-                this.isRecording = false;
-                this.recordingBuffer = [];
-                this.sequencer = {
-                    steps: Array(16).fill(false),
-                    currentStep: 0,
-                    tempo: 120
-                };
-                this.setupAudio();
-                this.setupSequencer();
-                this.setupOscilloscope();
-                this.setupKeyboard();
-            }
-
-            setupAudio() {
-                this.masterGain = this.audioContext.createGain();
-                this.masterGain.connect(this.audioContext.destination);
-                this.masterGain.gain.value = 0.3;
-            }
-
-            setupSequencer() {
-                const sequencerCanvas = document.getElementById('sequencer-canvas');
-                const seqCtx = sequencerCanvas.getContext('2d');
-                const stepWidth = sequencerCanvas.width / 16;
-
-                function drawSequencer() {
-                    seqCtx.clearRect(0, 0, sequencerCanvas.width, sequencerCanvas.height);
-                    seqCtx.fillStyle = '#EDEAE4';
-                    for (let i = 0; i < 16; i++) {
-                        const x = i * stepWidth;
-                        if (i === this.sequencer.currentStep) {
-                            seqCtx.fillStyle = '#E63B2E';
-                        } else if (this.sequencer.steps[i]) {
-                            seqCtx.fillStyle = '#7A7873';
-                        } else {
-                            seqCtx.fillStyle = '#222';
-                        }
-                        seqCtx.fillRect(x, 0, stepWidth, sequencerCanvas.height);
-                    }
-                }
-
-                setInterval(() => {
-                    this.sequencer.currentStep = (this.sequencer.currentStep + 1) % 16;
-                    drawSequencer.call(this);
-                }, 60000 / this.sequencer.tempo / 4);
-            }
-
-            setupOscilloscope() {
-                const oscCanvas = document.getElementById('oscilloscope-canvas');
-                const oscCtx = oscCanvas.getContext('2d');
-                const analyser = this.audioContext.createAnalyser();
-                analyser.fftSize = 256;
-                const bufferLength = analyser.frequencyBinCount;
-                const dataArray = new Uint8Array(bufferLength);
-
-                function drawOscilloscope() {
-                    requestAnimationFrame(drawOscilloscope);
-                    analyser.getByteTimeDomainData(dataArray);
-                    oscCtx.clearRect(0, 0, oscCanvas.width, oscCanvas.height);
-                    oscCtx.beginPath();
-                    const sliceWidth = oscCanvas.width / bufferLength;
-                    let x = 0;
-                    for (let i = 0; i < bufferLength; i++) {
-                        const v = dataArray[i] / 128.0;
-                        const y = v * oscCanvas.height / 2;
-                        if (i === 0) {
-                            oscCtx.moveTo(x, y);
-                        } else {
-                            oscCtx.lineTo(x, y);
-                        }
-                        x += sliceWidth;
-                    }
-                    oscCtx.strokeStyle = '#E63B2E';
-                    oscCtx.lineWidth = 2;
-                    oscCtx.stroke();
-                }
-
-                drawOscilloscope();
-            }
-
-            setupKeyboard() {
-                const keys = 'ABCDEFGHIJK';
-                const frequencies = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46];
-                const keyMap = {};
-
-                keys.split('').forEach((key, i) => {
-                    keyMap[key] = frequencies[i];
-                });
-
-                document.addEventListener('keydown', (e) => {
-                    if (keyMap[e.key.toUpperCase()]) {
-                        this.playNote(keyMap[e.key.toUpperCase()]);
-                    }
-                });
-            }
-
-            playNote(frequency) {
-                const oscillator = this.audioContext.createOscillator();
-                const gainNode = this.audioContext.createGain();
-                oscillator.type = 'sine';
-                oscillator.frequency.value = frequency;
-                gainNode.gain.value = 0.1;
-                oscillator.connect(gainNode);
-                gainNode.connect(this.masterGain);
-                oscillator.start();
-                oscillator.stop(this.audioContext.currentTime + 0.2);
-            }
-        }
-
-        // Type Studio
-        class TypeStudio {
-            constructor() {
-                this.canvas = document.getElementById('type-canvas');
-                this.ctx = this.canvas.getContext('2d');
-                this.setupControls();
-                this.render();
-            }
-
-            setupControls() {
-                const headlineInput = document.getElementById('headline');
-                const footerInput = document.getElementById('footer');
-                const layoutSelect = document.getElementById('layout');
-                const gridCheckbox = document.getElementById('grid');
-                const invertCheckbox = document.getElementById('invert');
-                const exportBtn = document.getElementById('export-btn');
-
-                headlineInput.addEventListener('input', () => this.render());
-                footerInput.addEventListener('input', () => this.render());
-                layoutSelect.addEventListener('change', () => this.render());
-                gridCheckbox.addEventListener('change', () => this.render());
-                invertCheckbox.addEventListener('change', () => this.render());
-                exportBtn.addEventListener('click', () => this.exportPNG());
-            }
-
-            render() {
-                const ctx = this.ctx;
-                const width = this.canvas.width;
-                const height = this.canvas.height;
-                const headline = document.getElementById('headline').value;
-                const footer = document.getElementById('footer').value;
-                const layout = document.getElementById('layout').value;
-                const grid = document.getElementById('grid').checked;
-                const invert = document.getElementById('invert').checked;
-
-                ctx.clearRect(0, 0, width, height);
-
-                if (invert) {
-                    ctx.fillStyle = '#000';
-                    ctx.fillRect(0, 0, width, height);
-                    ctx.fillStyle = '#FFF';
-                } else {
-                    ctx.fillStyle = '#FFF';
-                    ctx.fillRect(0, 0, width, height);
-                    ctx.fillStyle = '#000';
-                }
-
-                if (grid) {
-                    ctx.strokeStyle = invert ? '#333' : '#CCC';
-                    ctx.lineWidth = 1;
-                    for (let i = 0; i < width; i += 20) {
-                        ctx.beginPath();
-                        ctx.moveTo(i, 0);
-                        ctx.lineTo(i, height);
-                        ctx.stroke();
-                    }
-                    for (let i = 0; i < height; i += 20) {
-                        ctx.beginPath();
-                        ctx.moveTo(0, i);
-                        ctx.lineTo(width, i);
-                        ctx.stroke();
-                    }
-                }
-
-                ctx.font = 'bold 48px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(headline, width / 2, height / 2 - 30);
-                ctx.font = '24px monospace';
-                ctx.fillText(footer, width / 2, height / 2 + 30);
-            }
-
-            exportPNG() {
-                const link = document.createElement('a');
-                link.download = 'type-studio-export.png';
-                link.href = this.canvas.toDataURL();
-                link.click();
-            }
-        }
-
-        // Initialize apps
-        window.addEventListener('load', () => {
-            animateHero();
-            animateOrbital();
-            window.KronosMarketEngine.init();
-            new SynthLab();
-            new TypeStudio();
-        });
-    </script>
-    <!-- Gemma 4 31B market-engine.js preserved in repo at ./market-engine.js -->
+  <script src="market-engine.js"></script>
+  <script src="apps.js"></script>
 </body>
 </html>
