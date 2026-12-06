@@ -108,7 +108,7 @@
       requestAnimationFrame(draw);
       if (activeApp !== 'orbital') return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
       if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
@@ -272,7 +272,7 @@
 
     function drawChart() {
       if (!state) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10) return;
       canvas.width = Math.round(rect.width * dpr);
@@ -554,7 +554,7 @@
     function drawScope() {
       requestAnimationFrame(drawScope);
       if (activeApp !== 'synth') return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10) return;
       if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
@@ -696,7 +696,7 @@
     }
 
     function redraw() {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10) return;
       canvas.width = Math.round(rect.width * dpr);
@@ -778,7 +778,7 @@
       const dtMs = Math.max(8, Math.min(50, ts - lastTs));
       lastTs = ts;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
       if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
